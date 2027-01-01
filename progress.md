@@ -70,3 +70,13 @@
   - `portofolio-game/js/domain/gameState.js` and `portofolio-game/index.html`: visited helper, star total, island nav markup, lightbox markup, asset query v=7.
 - Verification: Puppeteer desktop 1440 and mobile 390 pass; click/next/prev/map/swipe reach all 9 islands; measured adjacent travel 1.43s, farthest map travel 1.91s, skip 49ms; all islands visited 9/9 and progress 100%; 0 overflow at 360/375/390/414; all visible targets >=44 px; lightbox and plain poster lightbox close with Escape while keeping panel open; WebGL-off fallback and 24 plain icons pass; 0 console errors.
 - Status: done
+
+### [2027-01-02] Progress #8: Preserve full h.html content and functions
+
+- Context: Task E required every h.html section, link, project detail, contact channel and lightbox behavior to survive in the game and Mode biasa.
+- Changes:
+  - `portofolio-game/js/main.js`: hero contact row with email, phone, LinkedIn and GitHub; about CTA links; project primary images and detail screenshots now open the lightbox; visible-only lightbox item filtering; lightbox touch swipe.
+  - `portofolio-game/styles.css`: media button wrappers, focus rings, contact list styling and new inline icon hover/tap selectors.
+  - `portofolio-game/js/data/content.js`: all 9 islands marked ready; asset query bumped to v=9 in `portofolio-game/index.html`.
+- Verification: Puppeteer desktop 1440 and mobile 390 pass; every content.js value present in Mode biasa and across the 9 game panels; 4 project media buttons, 7 screenshot buttons, 4 poster buttons; project, screenshot and poster lightboxes open, cycle, close with Escape and keep panel open; mobile lightbox swipe changes poster; 0 overflow at 360/375/390/414; all visible targets >=44 px; 29 plain icons animate; travel, map, swipe, skip, reduced-motion, WebGL-off fallback and 0 console errors pass.
+- Status: done

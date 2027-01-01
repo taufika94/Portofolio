@@ -303,12 +303,12 @@ export const footer = {
 
 export const islands = [
   { id: "awal", name: "Pulau Awal", section: "Beranda", status: "ready" },
-  { id: "rumah", name: "Rumah Maskot", section: "Tentang Saya", status: "soon" },
-  { id: "bengkel", name: "Bengkel", section: "Keahlian", status: "soon" },
-  { id: "galeri", name: "Galeri", section: "Proyek & Karya", status: "soon" },
-  { id: "jalur", name: "Jalur Petualangan", section: "Pengalaman", status: "soon" },
-  { id: "prestasi", name: "Puncak Prestasi", section: "Sertifikasi", status: "soon" },
-  { id: "poster", name: "Studio Poster", section: "Poster & Desain", status: "soon" },
-  { id: "akademia", name: "Pulau Akademia", section: "Pendidikan", status: "soon" },
-  { id: "pos", name: "Kantor Pos", section: "Kontak", status: "soon" },
+  { id: "rumah", name: "Rumah Maskot", section: "Tentang Saya", status: "ready" },
+  { id: "bengkel", name: "Bengkel", section: "Keahlian", status: "ready" },
+  { id: "galeri", name: "Galeri", section: "Proyek & Karya", status: "ready" },
+  { id: "jalur", name: "Jalur Petualangan", section: "Pengalaman", status: "ready" },
+  { id: "prestasi", name: "Puncak Prestasi", section: "Sertifikasi", status: "ready" },
+  { id: "poster", name: "Studio Poster", section: "Poster & Desain", status: "ready" },
+  { id: "akademia", name: "Pulau Akademia", section: "Pendidikan", status: "ready" },
+  { id: "pos", name: "Kantor Pos", section: "Kontak", status: "ready" },
 ];

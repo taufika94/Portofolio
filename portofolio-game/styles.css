@@ -771,13 +771,22 @@ ul {
   border-radius: var(--radius-md);
 }
 
-.panel-project > img {
+.panel-project-media {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-bottom: 2px solid var(--purple);
+  background: var(--purple);
+  cursor: zoom-in;
+}
+
+.panel-project-media img {
   display: block;
   width: 100%;
   height: auto;
   aspect-ratio: 14 / 9;
   object-fit: cover;
-  border-bottom: 2px solid var(--purple);
 }
 
 .panel-project-body {
@@ -1289,6 +1298,37 @@ body.lightbox-open {
   margin-top: 6px;
 }
 
+.plain-contact-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.plain-contact-list a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  color: var(--purple);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+  overflow-wrap: anywhere;
+}
+
+.plain-contact-list a:hover {
+  text-decoration-color: var(--coral);
+}
+
+.plain-about-cta {
+  margin-top: -2px;
+}
+
 .plain-hero-side {
   display: grid;
   gap: 12px;
@@ -1482,6 +1522,7 @@ body.lightbox-open {
 
 .plain-card:hover .plain-icon svg,
 .plain-links a:hover .plain-icon svg,
+.plain-contact-list a:hover .plain-icon svg,
 .plain-icon.is-tapped svg {
   animation: var(--hover-anim, iconPopHover) 620ms ease;
 }
@@ -1700,14 +1741,30 @@ body.lightbox-open {
   box-shadow: 0 6px 0 var(--purple);
 }
 
-.plain-project > img {
+.plain-project-media {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-right: 2px solid var(--purple);
+  background: var(--purple);
+  align-self: start;
+  cursor: zoom-in;
+}
+
+.plain-project-media img {
   width: 100%;
   height: auto;
   object-fit: cover;
   aspect-ratio: 16 / 10;
   display: block;
-  align-self: start;
-  border-right: 2px solid var(--purple);
+}
+
+.plain-project-media:focus-visible,
+.panel-project-media:focus-visible,
+.plain-shot:focus-visible {
+  outline: 3px solid var(--coral);
+  outline-offset: -3px;
 }
 
 .plain-project-body {
@@ -1798,6 +1855,16 @@ body.lightbox-open {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
   gap: 10px;
+}
+
+.plain-shot {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  cursor: zoom-in;
 }
 
 .plain-shots img {
@@ -2299,9 +2366,12 @@ body.lightbox-open {
     grid-template-columns: 1fr;
   }
 
-  .plain-project > img {
+  .plain-project-media {
     border-right: none;
     border-bottom: 2px solid var(--purple);
+  }
+
+  .plain-project-media img {
     aspect-ratio: 16 / 9;
   }
 

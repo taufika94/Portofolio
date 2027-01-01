@@ -291,7 +291,9 @@ function islandPanelContent(island, index) {
     const list = projects
       .map((project) => `
         <article class="panel-project">
-          <img src="${project.image}" alt="${escapeHtml(project.shortTitle)}" loading="lazy" width="1400" height="900" />
+          <button class="panel-project-media" type="button" data-lightbox-src="${project.image}" data-lightbox-caption="${escapeHtml(project.title)}" aria-label="Perbesar gambar ${escapeHtml(project.shortTitle)}">
+            <img src="${project.image}" alt="${escapeHtml(project.shortTitle)}" loading="lazy" width="1400" height="900" />
+          </button>
           <div class="panel-project-body">
             <p class="panel-project-tag">${escapeHtml(project.badge)} · ${escapeHtml(project.tag)}</p>
             <h3>${escapeHtml(project.title)}</h3>
@@ -433,7 +435,7 @@ function updateLightbox() {
 
 function openLightboxFrom(trigger) {
   const scope = !dom.plainView.hidden ? dom.plainView : dom.panelBody;
-  const items = [...scope.querySelectorAll("[data-lightbox-src]")];
+  const items = [...scope.querySelectorAll("[data-lightbox-src]")].filter((item) => item.getClientRects().length > 0);
   const index = items.indexOf(trigger);
   if (index < 0) return;
   lightboxItems = items;
@@ -486,8 +488,13 @@ function plainHeroHtml() {
         <div class="plain-links plain-hero-cta">
           <a class="plain-cta-primary" href="${profile.cv}" download>${icon("download", true)}Download CV</a>
           <a href="#plain-projects">${icon("folder", true)}Lihat Project</a>
-          <a href="mailto:${contact.email}">${icon("mail", true)}Hubungi Saya</a>
         </div>
+        <ul class="plain-contact-list">
+          <li><a href="mailto:${contact.email}">${icon("mail", true)}${escapeHtml(contact.email)}</a></li>
+          <li><a href="tel:+6285867393603">${icon("phone", true)}${escapeHtml(contact.phone)}</a></li>
+          <li><a href="${contact.linkedin}" target="_blank" rel="noopener">${icon("link", true)}${escapeHtml(contact.linkedinLabel)}</a></li>
+          <li><a href="${contact.github}" target="_blank" rel="noopener">${icon("code", true)}${escapeHtml(contact.githubLabel)}</a></li>
+        </ul>
         <div class="pill-row plain-hero-tags">
           ${profile.tags.map((tag) => `<span class="pill">${escapeHtml(tag)}</span>`).join("")}
         </div>
@@ -534,7 +541,11 @@ function projectDetailHtml(project) {
     <div class="plain-shots-block">
       <h4 class="plain-shots-title">Screenshots</h4>
       <div class="plain-shots">
-        ${d.screenshots.map((shot) => `<img src="${shot.src}" alt="${escapeHtml(shot.alt)}" loading="lazy" width="1400" height="900" />`).join("")}
+        ${d.screenshots.map((shot) => `
+          <button class="plain-shot" type="button" data-lightbox-src="${shot.src}" data-lightbox-caption="${escapeHtml(shot.alt)}" aria-label="Perbesar ${escapeHtml(shot.alt)}">
+            <img src="${shot.src}" alt="${escapeHtml(shot.alt)}" loading="lazy" width="1400" height="900" />
+          </button>
+        `).join("")}
       </div>
     </div>
   `;
@@ -563,7 +574,9 @@ function renderPlainView() {
   const projectsHtml = projects
     .map((project) => `
       <article class="plain-project">
-        <img src="${project.image}" alt="${escapeHtml(project.shortTitle)}" loading="lazy" width="1400" height="900" />
+        <button class="plain-project-media" type="button" data-lightbox-src="${project.image}" data-lightbox-caption="${escapeHtml(project.title)}" aria-label="Perbesar gambar ${escapeHtml(project.shortTitle)}">
+          <img src="${project.image}" alt="${escapeHtml(project.shortTitle)}" loading="lazy" width="1400" height="900" />
+        </button>
         <div class="plain-project-body">
           <div class="plain-project-meta">
             <span class="project-badge">${escapeHtml(project.badge)}</span>
@@ -647,6 +660,10 @@ function renderPlainView() {
         <h3>${escapeHtml(about.tagline)}</h3>
         ${about.paragraphs.map((p) => `<p>${escapeHtml(p)}</p>`).join("")}
       </article>
+      <div class="plain-links plain-about-cta">
+        <a href="#plain-projects">${icon("folder", true)}Lihat Project</a>
+        <a href="mailto:${contact.email}">${icon("mail", true)}Hubungi Saya</a>
+      </div>
       <div class="plain-grid cols-3">${aboutSpecs}</div>
     </section>
     <section class="plain-section" id="plain-projects" aria-labelledby="plain-projects-title">
@@ -759,7 +776,7 @@ function attachUiEvents() {
     if (event.target.closest("[data-open-plain]")) showPlainView();
   });
   dom.plainView.addEventListener("pointerdown", (event) => {
-    const trigger = event.target.closest(".plain-card, .plain-links a, .plain-top a, .plain-top button");
+    const trigger = event.target.closest(".plain-card, .plain-links a, .plain-contact-list a, .plain-top a, .plain-top button");
     if (!trigger) return;
     const iconEl = trigger.querySelector(".plain-icon");
     if (!iconEl) return;
@@ -787,6 +804,16 @@ function attachUiEvents() {
   dom.lightbox.addEventListener("click", (event) => {
     if (event.target === dom.lightbox) closeLightbox();
   });
+  let lightboxTouchX = null;
+  dom.lightbox.addEventListener("touchstart", (event) => {
+    lightboxTouchX = event.changedTouches[0]?.clientX ?? null;
+  }, { passive: true });
+  dom.lightbox.addEventListener("touchend", (event) => {
+    if (lightboxTouchX === null) return;
+    const deltaX = lightboxTouchX - (event.changedTouches[0]?.clientX ?? lightboxTouchX);
+    lightboxTouchX = null;
+    if (Math.abs(deltaX) > 50) stepLightbox(deltaX > 0 ? 1 : -1);
+  }, { passive: true });
   document.addEventListener("keydown", (event) => {
     if (!dom.lightbox.hidden) {
       event.preventDefault();
