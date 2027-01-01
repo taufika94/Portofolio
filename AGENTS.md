@@ -8,7 +8,8 @@ Global rules live in `C:\Users\ASUS\.config\opencode\AGENTS.md` and `C:\Users\AS
 - When the user asks about older progress, read earlier entries once via `older --query "<topic>"` or `older --index`. Reuse `.opencode/cache/progress-history.md` for the rest of the session.
 - Before changing UI or behavior, read `skill.md` and `DESIGN.md` when present.
 - Load `antislop` first for any UI, copy, mobile, or code-comment work, then `antislop-code`, `antislop-ui`, or `antislop-layoutmobile` as needed. `rtk` and `caveman` are always active.
-- After every verified change, append one concise handover entry to `progress.md`, then stage only task-related files and commit and push via `rtk git add`, `rtk git commit`, `rtk git push`.
+- After every verified change, append one concise handover entry to `progress.md`, then stage only task-related files and commit locally via `rtk git add` and `rtk git commit`.
+- Never push to GitHub automatically. Run `rtk git push` only when the user explicitly asks for it.
 
 ## Project design constraints
 

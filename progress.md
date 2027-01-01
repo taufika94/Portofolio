@@ -11,3 +11,12 @@
   - Updated global OpenCode `AGENTS.md` with always-active skill and explicit auto-push rules; fixed Gemini rules staging conflict.
 - Verification: Skill folder count 18; global progress script `progress.mjs` checked; `rtk git status` reviewed.
 - Status: done
+
+### [2027-01-01] Progress #2: Disable automatic GitHub push
+
+- Context: User asked to stop automatic push to GitHub after every change.
+- Changes:
+  - Updated project `AGENTS.md`: commits stay automatic, `rtk git push` only on explicit user request.
+  - Updated global OpenCode `AGENTS.md` and Gemini `GEMINI.md` plus `rules/AGENTS.md` with the same no-auto-push rule.
+- Verification: `rtk git diff` reviewed; no push executed; remote stays at `d022612`.
+- Status: done
