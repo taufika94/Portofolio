@@ -35,8 +35,27 @@
 
 - Context: Screenshot user showed poster and project images blown up vertically; HUD and control hint overlapped at tablet widths.
 - Changes:
-  - `portofolio-game/styles.css`: `img { max-width: 100% }`, `height: auto` plus aspect ratio on hero, project, screenshot, poster images; action grid and panel card text wrap; HUD grid breakpoint 1120 with compact 981-980 range; hint shifts left when panel is open.
+  - `portofolio-game/styles.css`: `img { max-width: 100% }`, `height: auto` plus aspect ratio on hero, project, screenshot, poster images; action grid and panel card text wrap; HUD grid breakpoint 1120 with compact range 861-980; hint shifts left when panel is open.
   - `portofolio-game/js/main.js`: toggle `body.panel-open` with panel open/close.
   - `portofolio-game/index.html`: bump CSS and JS query versions to v=3.
 - Verification: Puppeteer desktop 1440 poster 246x327, shot 189x118; tablet 1024 HUD rows separated; mobile hero 180x180; 0 overflow at 360/375/390/414; targets >=44 px; 0 console errors.
+- Status: done
+### [2027-01-01] Progress #5: Restructure Mode biasa hierarchy and navigation
+
+- Context: Mode biasa earlier felt flat and showed a top title strip on mobile; sections needed consistent rhythm and desktop anchors.
+- Changes:
+  - `portofolio-game/index.html`: desktop top bar with brand mark, section anchor nav, contact and back action; mobile top bar removed, bottom bar kept fixed.
+  - `portofolio-game/js/main.js`: hero restructured with status chip, section headers via `sectionHead`, explicit 2/3/4 column grids, project meta row, contact footer block.
+  - `portofolio-game/styles.css`: new Mode biasa layout tokens, sticky top bar breakpoints, hero sizing, uniform cards and footer; mobile grids collapse to one column, posters 2 columns.
+- Verification: Puppeteer 1440/1024 and 360/375/390/414 pass; desktop nav visible 1440 hidden 1024; 0 overflow; all targets >=44 px; mobile top bar display none and bottom bar fixed at bottom; 0 console errors.
+- Status: done
+
+### [2027-01-01] Progress #6: Add animated meaning-based icons to Mode biasa
+
+- Context: Mode biasa needed friendly SVG icons that animate on appear, hover and touch without disturbing reading.
+- Changes:
+  - `portofolio-game/js/main.js`: inline SVG icon set (15 glyphs), icon markers on hero CTAs, why cards, about specs, project links, skills, education and footer links; IntersectionObserver reveal, tap retrigger and reduced-motion fallback.
+  - `portofolio-game/styles.css`: icon containers, inline variants, per-glyph entrance and hover keyframes matching meaning, and reduced-motion override.
+  - `portofolio-game/index.html`: bump CSS and JS query versions to v=5.
+- Verification: Puppeteer 1440/390 pass; 24 icons rendered; tap animation switches to matching keyframe such as iconLayersHover; reduced-motion shows all icons with animation none; 0 overflow; 0 console errors.
 - Status: done

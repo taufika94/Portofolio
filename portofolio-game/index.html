@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=3" />
+  <link rel="stylesheet" href="./styles.css?v=5" />
   <script type="importmap">
   {
     "imports": {
@@ -110,13 +110,25 @@
   </dialog>
 
   <div class="plain-view" id="plainView" hidden aria-label="Mode biasa portofolio">
-    <div class="plain-top">
-      <p class="plain-brand">Petualangan Portofolio · Mode biasa</p>
+    <header class="plain-top">
+      <a class="plain-brand" href="#plain-hero">
+        <span class="plain-brand-mark" aria-hidden="true">T</span>
+        <span>Taufika <span>Retno Wulan</span></span>
+      </a>
+      <nav class="plain-nav" aria-label="Bagian portofolio">
+        <a href="#plain-about">Tentang</a>
+        <a href="#plain-projects">Project</a>
+        <a href="#plain-exp">Experience</a>
+        <a href="#plain-cert">Certifications</a>
+        <a href="#plain-poster">Posters</a>
+        <a href="#plain-skills">Expertise</a>
+        <a href="#plain-edu">Education</a>
+      </nav>
       <div class="plain-top-actions">
-        <a class="btn btn-mint" href="mailto:taufikaa94@gmail.com">Kontak</a>
+        <a class="btn btn-mint" href="#plain-contact">Kontak</a>
         <button class="btn btn-coral" id="btnBackGameTop" type="button">Kembali ke dunia</button>
       </div>
-    </div>
+    </header>
     <main class="plain-main" id="plainMain"></main>
     <nav class="mobile-bar plain-bar" aria-label="Menu mode biasa">
       <a class="bar-btn bar-contact" href="mailto:taufikaa94@gmail.com">
@@ -138,6 +150,6 @@
     </div>
   </noscript>
 
-  <script type="module" src="./js/main.js?v=3"></script>
+  <script type="module" src="./js/main.js?v=5"></script>
 </body>
 </html>

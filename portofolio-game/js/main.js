@@ -67,6 +67,7 @@ let sceneRef = null;
 let timerRef = null;
 let animationCallback = null;
 let nearSign = false;
+let plainIconObserver = null;
 
 function escapeHtml(value) {
   return String(value)
@@ -74,6 +75,31 @@ function escapeHtml(value) {
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;");
+}
+
+const ICON_PATHS = {
+  layers: '<path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="m3 12 9 5 9-5"/><path d="m3 16 9 5 9-5"/>',
+  chart: '<path d="M4 4v16h16"/><rect x="7" y="12" width="3" height="5" rx="1"/><rect x="12" y="8" width="3" height="9" rx="1"/><rect x="17" y="5" width="3" height="12" rx="1"/>',
+  people: '<path d="M16 19v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1"/><circle cx="9" cy="7" r="3.2"/><path d="M22 19v-1a4 4 0 0 0-3-3.87"/><path d="M16 4.13a3.2 3.2 0 0 1 0 6.2"/>',
+  cap: '<path d="m2 9 10-5 10 5-10 5L2 9Z"/><path d="M6 11.5V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-4.5"/><path d="M22 9v5"/>',
+  download: '<path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 19h16"/>',
+  folder: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/>',
+  mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+  code: '<path d="m8 8-4 4 4 4"/><path d="m16 8 4 4-4 4"/><path d="m13 5-2 14"/>',
+  palette: '<path d="M12 3a9 9 0 1 0 0 18h1.5a2 2 0 0 0 0-4H13a1.5 1.5 0 0 1 0-3h3.5A4.5 4.5 0 0 0 21 9.5C21 5.9 17 3 12 3Z"/><circle cx="7.5" cy="10" r=".9" fill="currentColor"/><circle cx="10" cy="6.8" r=".9" fill="currentColor"/><circle cx="14.5" cy="6.8" r=".9" fill="currentColor"/>',
+  heart: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/>',
+  briefcase: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/><path d="M3 12h18"/>',
+  link: '<path d="M10 13a5 5 0 0 0 7.1 0l2-2A5 5 0 0 0 12 4l-1 1"/><path d="M14 11a5 5 0 0 0-7.1 0l-2 2A5 5 0 0 0 12 20l1-1"/>',
+  phone: '<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>',
+  book: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5v-15Z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20v3H6.5A2.5 2.5 0 0 1 4 20.5Z"/>',
+  arrow: '<path d="M7 17 17 7"/><path d="M9 7h8v8"/>',
+  spark: '<path d="m12 3 1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8L12 3Z"/><path d="m18.5 15 .9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9.9-2.1Z"/>',
+};
+
+function icon(name, inline = false) {
+  const paths = ICON_PATHS[name];
+  if (!paths) return "";
+  return `<span class="plain-icon${inline ? " plain-icon--inline" : ""}" data-icon="${name}" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${paths}</svg></span>`;
 }
 
 function waitFrame() {
@@ -240,23 +266,35 @@ function toggleSound() {
   if (next) audio.play("hello");
 }
 
+function sectionHead(id, kicker, title) {
+  return `
+    <header class="plain-section-head">
+      <p class="plain-kicker">${escapeHtml(kicker)}</p>
+      <h2 id="${id}">${escapeHtml(title)}</h2>
+    </header>
+  `;
+}
+
 function plainHeroHtml() {
   return `
-    <section class="plain-hero">
-      <div>
-        <p class="loading-kicker">${escapeHtml(profile.role)}</p>
-        <h1>${escapeHtml(profile.name)}</h1>
-        <p>${escapeHtml(profile.heroText)}</p>
-        <div class="plain-links" style="margin-top:14px">
-          <a href="${profile.cv}" download>Download CV</a>
-          <a href="#plain-projects">Lihat Project</a>
-          <a href="mailto:${contact.email}">Hubungi Saya</a>
+    <section class="plain-hero" id="plain-hero" aria-labelledby="plain-hero-title">
+      <div class="plain-hero-copy">
+        <p class="plain-kicker">${escapeHtml(profile.role)}</p>
+        <h1 id="plain-hero-title">${escapeHtml(profile.name)}</h1>
+        <p class="plain-hero-lead">${escapeHtml(profile.heroText)}</p>
+        <div class="plain-links plain-hero-cta">
+          <a class="plain-cta-primary" href="${profile.cv}" download>${icon("download", true)}Download CV</a>
+          <a href="#plain-projects">${icon("folder", true)}Lihat Project</a>
+          <a href="mailto:${contact.email}">${icon("mail", true)}Hubungi Saya</a>
         </div>
-        <div class="pill-row" style="margin-top:14px">
+        <div class="pill-row plain-hero-tags">
           ${profile.tags.map((tag) => `<span class="pill">${escapeHtml(tag)}</span>`).join("")}
         </div>
       </div>
-      <img class="plain-hero-img" src="${profile.photo}" alt="Foto profil Taufika Retno Wulan" width="400" height="400" fetchpriority="high" />
+      <div class="plain-hero-side">
+        <img class="plain-hero-img" src="${profile.photo}" alt="Foto profil Taufika Retno Wulan" width="400" height="400" fetchpriority="high" />
+        <p class="plain-status"><span aria-hidden="true"></span>${escapeHtml(profile.status)}</p>
+      </div>
     </section>
   `;
 }
@@ -292,8 +330,8 @@ function projectDetailHtml(project) {
         <p>${escapeHtml(d.metaTag)} · ${escapeHtml(d.year)}</p>
       </div>
     </div>
-    <div>
-      <h4 style="font-family:var(--font-title);margin-bottom:8px">Screenshots</h4>
+    <div class="plain-shots-block">
+      <h4 class="plain-shots-title">Screenshots</h4>
       <div class="plain-shots">
         ${d.screenshots.map((shot) => `<img src="${shot.src}" alt="${escapeHtml(shot.alt)}" loading="lazy" width="1400" height="900" />`).join("")}
       </div>
@@ -304,15 +342,17 @@ function projectDetailHtml(project) {
 function renderPlainView() {
   if (plainRendered) return;
   plainRendered = true;
+  dom.plainView.classList.add("js-plain-icons");
 
   const whyHtml = whyCards
-    .map((card) => `<article class="plain-card"><h3>${escapeHtml(card.title)}</h3><p>${escapeHtml(card.text)}</p></article>`)
+    .map((card) => `<article class="plain-card"><div class="plain-card-head">${icon(card.icon)}<h3>${escapeHtml(card.title)}</h3></div><p>${escapeHtml(card.text)}</p></article>`)
     .join("");
 
+  const aboutIcons = ["code", "briefcase", "link"];
   const aboutSpecs = about.specs
-    .map((spec) => `
+    .map((spec, index) => `
       <article class="plain-card">
-        <h3>${escapeHtml(spec.title)}</h3>
+        <div class="plain-card-head">${icon(aboutIcons[index] || "spark")}<h3>${escapeHtml(spec.title)}</h3></div>
         <p>${escapeHtml(spec.text)}</p>
         ${spec.stack ? `<div class="pill-row">${spec.stack.map((item) => `<span class="pill pill-mint">${escapeHtml(item)}</span>`).join("")}</div>` : ""}
       </article>
@@ -324,9 +364,11 @@ function renderPlainView() {
       <article class="plain-project">
         <img src="${project.image}" alt="${escapeHtml(project.shortTitle)}" loading="lazy" width="1400" height="900" />
         <div class="plain-project-body">
-          <p class="loading-kicker">${escapeHtml(project.badge)}</p>
+          <div class="plain-project-meta">
+            <span class="project-badge">${escapeHtml(project.badge)}</span>
+            <span class="project-tag">${escapeHtml(project.tag)}</span>
+          </div>
           <h3>${escapeHtml(project.title)}</h3>
-          <p class="project-tag" style="font-size:0.8rem;font-weight:800;color:var(--purple-soft)">${escapeHtml(project.tag)}</p>
           <p>${escapeHtml(project.description)}</p>
           ${project.detail ? projectDetailHtml(project) : ""}
           <div class="plain-links">
@@ -334,7 +376,7 @@ function renderPlainView() {
               .map((link) =>
                 link.url === "#"
                   ? `<span class="pill pill-coral">Figma Prototype: link belum tersedia di data lama</span>`
-                  : `<a href="${link.url}" target="_blank" rel="noopener">${escapeHtml(link.label)}</a>`,
+                  : `<a href="${link.url}" target="_blank" rel="noopener">${icon("arrow", true)}${escapeHtml(link.label)}</a>`,
               )
               .join("")}
           </div>
@@ -370,19 +412,21 @@ function renderPlainView() {
     `)
     .join("");
 
+  const skillIcons = ["phone", "code", "palette", "heart"];
   const skillsHtml = skills
-    .map((group) => `
+    .map((group, index) => `
       <article class="plain-card">
-        <h3>${escapeHtml(group.group)}</h3>
+        <div class="plain-card-head">${icon(skillIcons[index] || "spark")}<h3>${escapeHtml(group.group)}</h3></div>
         <div class="pill-row">${group.items.map((item) => `<span class="pill pill-yellow">${escapeHtml(item)}</span>`).join("")}</div>
       </article>
     `)
     .join("");
 
+  const educationIcons = ["book", "cap"];
   const educationHtml = education
-    .map((item) => `
+    .map((item, index) => `
       <article class="plain-card">
-        <h3>${escapeHtml(item.school)}</h3>
+        <div class="plain-card-head">${icon(educationIcons[index] || "cap")}<h3>${escapeHtml(item.school)}</h3></div>
         <p>${escapeHtml(item.major)}</p>
         <p>${escapeHtml(item.date)}</p>
         <p><strong>${escapeHtml(item.note)}</strong></p>
@@ -392,52 +436,78 @@ function renderPlainView() {
 
   dom.plainMain.innerHTML = `
     ${plainHeroHtml()}
-    <section class="plain-section" aria-labelledby="plain-why">
-      <h2 id="plain-why">Kenapa Saya?</h2>
-      <div class="plain-grid">${whyHtml}</div>
+    <section class="plain-section" id="plain-why" aria-labelledby="plain-why-title">
+      ${sectionHead("plain-why-title", "Ringkasan", "Kenapa Saya?")}
+      <div class="plain-grid cols-2">${whyHtml}</div>
     </section>
-    <section class="plain-section" aria-labelledby="plain-about">
-      <h2 id="plain-about">Tentang Saya</h2>
-      <article class="plain-card">
+    <section class="plain-section" id="plain-about" aria-labelledby="plain-about-title">
+      ${sectionHead("plain-about-title", "Profil", "Tentang Saya")}
+      <article class="plain-card plain-about-card">
         <h3>${escapeHtml(about.tagline)}</h3>
         ${about.paragraphs.map((p) => `<p>${escapeHtml(p)}</p>`).join("")}
       </article>
-      <div class="plain-grid">${aboutSpecs}</div>
+      <div class="plain-grid cols-3">${aboutSpecs}</div>
     </section>
     <section class="plain-section" id="plain-projects" aria-labelledby="plain-projects-title">
-      <h2 id="plain-projects-title">Featured Projects</h2>
-      ${projectsHtml}
+      ${sectionHead("plain-projects-title", "Karya terpilih", "Featured Projects")}
+      <div class="plain-projects">${projectsHtml}</div>
     </section>
-    <section class="plain-section" aria-labelledby="plain-exp">
-      <h2 id="plain-exp">Experience</h2>
-      <div class="plain-grid">${experienceHtml}</div>
+    <section class="plain-section" id="plain-exp" aria-labelledby="plain-exp-title">
+      ${sectionHead("plain-exp-title", "Perjalanan", "Experience")}
+      <div class="plain-grid cols-2">${experienceHtml}</div>
     </section>
-    <section class="plain-section" aria-labelledby="plain-cert">
-      <h2 id="plain-cert">Certifications</h2>
-      <div class="plain-grid">${certHtml}</div>
+    <section class="plain-section" id="plain-cert" aria-labelledby="plain-cert-title">
+      ${sectionHead("plain-cert-title", "Pengakuan", "Certifications")}
+      <div class="plain-grid cols-2">${certHtml}</div>
     </section>
-    <section class="plain-section" aria-labelledby="plain-poster">
-      <h2 id="plain-poster">Posters &amp; Design</h2>
+    <section class="plain-section" id="plain-poster" aria-labelledby="plain-poster-title">
+      ${sectionHead("plain-poster-title", "Desain visual", "Posters & Design")}
       <div class="plain-posters">${postersHtml}</div>
     </section>
-    <section class="plain-section" aria-labelledby="plain-skills">
-      <h2 id="plain-skills">Expertise</h2>
-      <div class="plain-grid">${skillsHtml}</div>
+    <section class="plain-section" id="plain-skills" aria-labelledby="plain-skills-title">
+      ${sectionHead("plain-skills-title", "Keahlian", "Expertise")}
+      <div class="plain-grid cols-4">${skillsHtml}</div>
     </section>
-    <section class="plain-section" aria-labelledby="plain-edu">
-      <h2 id="plain-edu">Education</h2>
-      <div class="plain-grid">${educationHtml}</div>
+    <section class="plain-section" id="plain-edu" aria-labelledby="plain-edu-title">
+      ${sectionHead("plain-edu-title", "Pendidikan", "Education")}
+      <div class="plain-grid cols-2">${educationHtml}</div>
     </section>
-    <footer class="plain-footer">
-      <p>${escapeHtml(footer.copyright)}</p>
+    <footer class="plain-footer" id="plain-contact">
+      <div class="plain-footer-copy">
+        <p class="plain-kicker">Kontak</p>
+        <h2>Mari terhubung</h2>
+        <p>${escapeHtml(footer.copyright)}</p>
+      </div>
       <div class="plain-links">
-        <a href="${profile.cv}" download>Download CV</a>
-        <a href="mailto:${contact.email}">Email</a>
-        <a href="${contact.linkedin}" target="_blank" rel="noopener">LinkedIn</a>
-        <a href="${contact.github}" target="_blank" rel="noopener">GitHub</a>
+        <a class="plain-cta-primary" href="mailto:${contact.email}">${icon("mail", true)}Email</a>
+        <a href="${profile.cv}" download>${icon("download", true)}Download CV</a>
+        <a href="${contact.linkedin}" target="_blank" rel="noopener">${icon("link", true)}LinkedIn</a>
+        <a href="${contact.github}" target="_blank" rel="noopener">${icon("code", true)}GitHub</a>
       </div>
     </footer>
   `;
+}
+
+function primePlainIcons() {
+  const icons = [...dom.plainView.querySelectorAll(".plain-icon")];
+  if (!icons.length) return;
+  if (plainIconObserver) plainIconObserver.disconnect();
+  icons.forEach((el, index) => {
+    el.classList.remove("is-inview", "is-tapped");
+    el.style.setProperty("--icon-delay", `${(index % 4) * 70}ms`);
+  });
+  if (reducedMotion || !("IntersectionObserver" in window)) {
+    icons.forEach((el) => el.classList.add("is-inview"));
+    return;
+  }
+  plainIconObserver = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      entry.target.classList.add("is-inview");
+      plainIconObserver.unobserve(entry.target);
+    }
+  }, { root: dom.plainView, threshold: 0.2 });
+  icons.forEach((el) => plainIconObserver.observe(el));
 }
 
 function showPlainView(reasonText) {
@@ -445,6 +515,7 @@ function showPlainView(reasonText) {
   dom.plainView.hidden = false;
   closePanel();
   if (rendererRef) rendererRef.setAnimationLoop(null);
+  primePlainIcons();
   if (reasonText) showToast(reasonText, 3200);
 }
 
@@ -469,6 +540,16 @@ function attachUiEvents() {
   }
   dom.btnBackGameTop.addEventListener("click", hidePlainView);
   dom.btnBackGameMobile.addEventListener("click", hidePlainView);
+  dom.plainView.addEventListener("pointerdown", (event) => {
+    const trigger = event.target.closest(".plain-card, .plain-links a, .plain-top a, .plain-top button");
+    if (!trigger) return;
+    const iconEl = trigger.querySelector(".plain-icon");
+    if (!iconEl) return;
+    iconEl.classList.remove("is-tapped");
+    void iconEl.offsetWidth;
+    iconEl.classList.add("is-tapped");
+    window.setTimeout(() => iconEl.classList.remove("is-tapped"), 750);
+  });
   dom.mapList.addEventListener("click", (event) => {
     const button = event.target.closest("button[data-island]");
     if (!button || button.disabled) return;
