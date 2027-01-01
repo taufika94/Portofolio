@@ -49,6 +49,9 @@ export function createGameState({ totalIslands = 9, starsPerIsland = 3 } = {}) {
     hasStar(starId) {
       return state.collectedStars.has(starId);
     },
+    hasVisited(islandId) {
+      return state.visited.has(islandId);
+    },
     setAudio(enabled) {
       state.audioEnabled = enabled;
       emit();

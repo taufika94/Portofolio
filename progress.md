@@ -59,3 +59,14 @@
   - `portofolio-game/index.html`: bump CSS and JS query versions to v=5.
 - Verification: Puppeteer 1440/390 pass; 24 icons rendered; tap animation switches to matching keyframe such as iconLayersHover; reduced-motion shows all icons with animation none; 0 overflow; 0 console errors.
 - Status: done
+
+### [2027-01-01] Progress #7: Enable all 9 islands and mascot travel
+
+- Context: Prototype only exposed Pulau Awal; task D required all islands reachable with guided mascot travel.
+- Changes:
+  - `portofolio-game/js/adapters/world.js`: world builds 9 themed islands with connected bridges, pickable island/sign proxies, `userData.islandIndex`, walkable clamp across islands and bridges, sun focus, and `createWorld(scene, islandDefs)` wiring.
+  - `portofolio-game/js/main.js`: auto travel along bridges with 1.2-1.6s wall-time duration, skippable by any key, touch input, or canvas pointer; previous/next buttons, map jump to every island, click/tap island raycast, WASD/arrows, mobile swipe, walkable clamping, per-island panel content, star collection per island, lightbox for posters, and desktop-half / mobile-sheet panels.
+  - `portofolio-game/styles.css`: island nav pills, active map item, project/poster panel cards, responsive lightbox, mobile bottom clearance above touch controls, reduced-motion-safe transitions.
+  - `portofolio-game/js/domain/gameState.js` and `portofolio-game/index.html`: visited helper, star total, island nav markup, lightbox markup, asset query v=7.
+- Verification: Puppeteer desktop 1440 and mobile 390 pass; click/next/prev/map/swipe reach all 9 islands; measured adjacent travel 1.43s, farthest map travel 1.91s, skip 49ms; all islands visited 9/9 and progress 100%; 0 overflow at 360/375/390/414; all visible targets >=44 px; lightbox and plain poster lightbox close with Escape while keeping panel open; WebGL-off fallback and 24 plain icons pass; 0 console errors.
+- Status: done
