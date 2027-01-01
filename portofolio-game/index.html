@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Portofolio interaktif Taufika Retno Wulan dalam dunia petualangan 3D." />
+  <title>Petualangan Portofolio · Taufika Retno Wulan</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23ff7a6b'/%3E%3Ctext x='32' y='44' font-family='Arial' font-size='34' font-weight='700' text-anchor='middle' fill='%23fff9ec'%3ET%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./vendor/three.module.js"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div class="loading" id="loading" role="status" aria-live="polite">
+    <div class="loading-card">
+      <div class="loader-mascot" aria-hidden="true">
+        <span class="loader-ear left"></span>
+        <span class="loader-ear right"></span>
+        <span class="loader-eye left"></span>
+        <span class="loader-eye right"></span>
+        <span class="loader-cheek left"></span>
+        <span class="loader-cheek right"></span>
+      </div>
+      <p class="loading-kicker">Petualangan Portofolio</p>
+      <h1>Menyiapkan Pulau Awal</h1>
+      <p class="loading-text" id="loadingText">Membangunkan Tufi dari tidurnya...</p>
+      <div class="loading-track" aria-hidden="true"><span id="loadingBar"></span></div>
+      <p class="loading-tip">Tufi siap memandu keliling portofolio Taufika Retno Wulan.</p>
+    </div>
+  </div>
+
+  <div class="sky" aria-hidden="true"></div>
+  <canvas id="scene" class="scene" aria-label="Dunia 3D Pulau Awal. Gunakan WASD atau tombol panah untuk berjalan, Spasi untuk melompat, dan klik Tufi untuk menyapa."></canvas>
+
+  <header class="hud" aria-label="Menu utama">
+    <div class="hud-brand">
+      <span class="brand-mark" aria-hidden="true">T</span>
+      <div>
+        <p class="brand-kicker">Petualangan Portofolio</p>
+        <p class="brand-name">Taufika Retno Wulan</p>
+      </div>
+    </div>
+    <div class="hud-stats" aria-live="polite">
+      <span class="stat-chip"><span id="visitedCount">1</span>/9 Pulau</span>
+      <span class="stat-chip stat-star"><span id="starCount">0</span>/3 Bintang</span>
+      <span class="progress-track" aria-hidden="true"><span id="progressBar"></span></span>
+    </div>
+    <nav class="hud-actions" aria-label="Tombol cepat">
+      <button class="btn btn-cream" id="btnMapTop" type="button">Peta</button>
+      <button class="btn btn-mint" id="btnContactTop" type="button">Kontak</button>
+      <button class="btn btn-cream" id="btnSoundTop" type="button" aria-pressed="false">Suara: mati</button>
+      <button class="btn btn-coral" id="btnPlainTop" type="button">Mode biasa</button>
+    </nav>
+  </header>
+
+  <p class="scene-hint" id="sceneHint">WASD atau panah untuk jalan, Spasi untuk lompat, klik Tufi untuk menyapa.</p>
+
+  <div class="touch-controls" aria-label="Kontrol sentuh">
+    <div class="touch-move">
+      <button class="touch-btn" id="touchLeft" type="button" aria-label="Jalan ke kiri">Kiri</button>
+      <button class="touch-btn" id="touchRight" type="button" aria-label="Jalan ke kanan">Kanan</button>
+    </div>
+    <div class="touch-action">
+      <button class="touch-btn touch-accent" id="touchAction" type="button" aria-label="Buka papan pulau atau bicara dengan Tufi">Aksi</button>
+      <button class="touch-btn touch-jump" id="touchJump" type="button" aria-label="Lompat">Lompat</button>
+    </div>
+  </div>
+
+  <nav class="mobile-bar" aria-label="Menu cepat mobile">
+    <button class="bar-btn" id="btnMapMobile" type="button">
+      <span>Menu cepat</span>
+    </button>
+    <button class="bar-btn bar-contact" id="btnContactMobile" type="button">
+      <span>Kontak</span>
+    </button>
+    <button class="bar-btn bar-plain" id="btnPlainMobile" type="button">
+      <span>Mode biasa</span>
+    </button>
+  </nav>
+
+  <aside class="panel" id="panel" aria-hidden="true" aria-label="Panel konten">
+    <div class="panel-head">
+      <p class="panel-kicker" id="panelKicker">Pulau Awal</p>
+      <button class="icon-btn" id="panelClose" type="button" aria-label="Tutup panel">Tutup</button>
+    </div>
+    <div class="panel-body" id="panelBody"></div>
+  </aside>
+
+  <dialog class="map-dialog" id="mapDialog" aria-labelledby="mapTitle">
+    <div class="map-head">
+      <div>
+        <p class="panel-kicker">Peta Petualangan</p>
+        <h2 id="mapTitle">9 Pulau Menunggu</h2>
+      </div>
+      <button class="icon-btn" id="mapClose" type="button" aria-label="Tutup peta">Tutup</button>
+    </div>
+    <ul class="map-list" id="mapList"></ul>
+    <div class="map-foot">
+      <button class="btn btn-mint" id="btnSoundMap" type="button" aria-pressed="false">Suara: mati</button>
+      <p>Tahap prototipe: baru Pulau Awal yang bisa dijelajahi.</p>
+    </div>
+  </dialog>
+
+  <div class="plain-view" id="plainView" hidden aria-label="Mode biasa portofolio">
+    <div class="plain-top">
+      <p class="plain-brand">Petualangan Portofolio · Mode biasa</p>
+      <div class="plain-top-actions">
+        <a class="btn btn-mint" href="mailto:taufikaa94@gmail.com">Kontak</a>
+        <button class="btn btn-coral" id="btnBackGameTop" type="button">Kembali ke dunia</button>
+      </div>
+    </div>
+    <main class="plain-main" id="plainMain"></main>
+    <nav class="mobile-bar plain-bar" aria-label="Menu mode biasa">
+      <a class="bar-btn bar-contact" href="mailto:taufikaa94@gmail.com">
+        <span>Kontak</span>
+      </a>
+      <button class="bar-btn bar-plain" id="btnBackGameMobile" type="button">
+        <span>Kembali ke dunia</span>
+      </button>
+    </nav>
+  </div>
+
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+  <div class="confetti-layer" id="confettiLayer" aria-hidden="true"></div>
+
+  <noscript>
+    <div class="noscript">
+      <h1>Petualangan Portofolio</h1>
+      <p>JavaScript diperlukan untuk dunia 3D. Portofolio lengkap tersedia di halaman utama situs.</p>
+    </div>
+  </noscript>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

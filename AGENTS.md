@@ -13,7 +13,8 @@ Global rules live in `C:\Users\ASUS\.config\opencode\AGENTS.md` and `C:\Users\AS
 
 ## Project design constraints
 
-- Palette: forest green, gold, cream. Fonts: Cormorant Garamond and Plus Jakarta Sans per `DESIGN.md`. Record any deviation before applying it.
+- Legacy pages use forest green, gold, cream with Cormorant Garamond and Plus Jakarta Sans per `DESIGN.md`. Record any deviation before applying it.
+- `portofolio-game/` uses its own approved game direction: sky `#8FD3FF`, mint `#8EE3B5`, yellow `#FFD45C`, coral `#FF7A6B`, text purple `#332B5C`, fonts Fredoka and Nunito.
 - Mobile navigation: fixed bottom bar only. No top navbar, sidebar, or slidebar on mobile.
 - Bottom bar clearance: `padding-bottom: calc(var(--bottom-bar-height) + env(safe-area-inset-bottom, 16px))`.
 - Touch targets at least 44 x 44 px with adequate spacing.

@@ -20,3 +20,14 @@
   - Updated global OpenCode `AGENTS.md` and Gemini `GEMINI.md` plus `rules/AGENTS.md` with the same no-auto-push rule.
 - Verification: `rtk git diff` reviewed; no push executed; remote stays at `d022612`.
 - Status: done
+
+### [2027-01-01] Progress #3: Build game portfolio prototype stage 2
+
+- Context: Tahap 2 disetujui. Prototipe dunia 3D, maskot, dan Pulau Awal dibuat di `portofolio-game/`.
+- Changes:
+  - Added `index.html`, `styles.css`, `js/main.js`, `js/data/content.js` (isi lengkap h.html), `js/domain/gameState.js`, `js/adapters/world.js`, `mascot.js`, `audio.js`.
+  - Vendored Three.js r188 (`vendor/three.module.js`, `three.core.js`) dan 14 gambar teroptimasi di `assets/images/`.
+  - Pulau Awal: maskot Tufi (jalan, lompat, kedip, lambai, reaksi klik), 3 bintang, papan pulau, awan, pulau tetangga, panel HTML, peta 9 pulau, HUD desktop, bottom bar mobile, kontrol sentuh, Mode biasa lengkap.
+  - Mode biasa berisi seluruh konten h.html: proyek, detail Innagroup dan ML, pengalaman, sertifikasi, poster, keahlian, pendidikan, kontak, CV.
+- Verification: Puppeteer desktop/mobile/WebGL-off/reduced-motion pass; 0 console error; 0 overflow 390px; panel dan gambar Mode biasa valid.
+- Status: done, menunggu persetujuan tahap 2 sebelum lanjut tahap 3
