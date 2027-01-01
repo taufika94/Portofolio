@@ -31,3 +31,12 @@
   - Mode biasa berisi seluruh konten h.html: proyek, detail Innagroup dan ML, pengalaman, sertifikasi, poster, keahlian, pendidikan, kontak, CV.
 - Verification: Puppeteer desktop/mobile/WebGL-off/reduced-motion pass; 0 console error; 0 overflow 390px; panel dan gambar Mode biasa valid.
 - Status: done, menunggu persetujuan tahap 2 sebelum lanjut tahap 3
+### [2027-01-01] Progress #4: Fix image sizing and HUD overlap in game portfolio
+
+- Context: Screenshot user showed poster and project images blown up vertically; HUD and control hint overlapped at tablet widths.
+- Changes:
+  - `portofolio-game/styles.css`: `img { max-width: 100% }`, `height: auto` plus aspect ratio on hero, project, screenshot, poster images; action grid and panel card text wrap; HUD grid breakpoint 1120 with compact 981-980 range; hint shifts left when panel is open.
+  - `portofolio-game/js/main.js`: toggle `body.panel-open` with panel open/close.
+  - `portofolio-game/index.html`: bump CSS and JS query versions to v=3.
+- Verification: Puppeteer desktop 1440 poster 246x327, shot 189x118; tablet 1024 HUD rows separated; mobile hero 180x180; 0 overflow at 360/375/390/414; targets >=44 px; 0 console errors.
+- Status: done

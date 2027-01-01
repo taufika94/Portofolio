@@ -152,6 +152,7 @@ function openPanel(kicker, title, bodyHtml) {
   dom.panelBody.innerHTML = `<h2>${escapeHtml(title)}</h2>${bodyHtml}`;
   dom.panel.classList.add("is-open");
   dom.panel.setAttribute("aria-hidden", "false");
+  document.body.classList.add("panel-open");
   dom.panelBody.scrollTop = 0;
   audio.play("open");
 }
@@ -159,6 +160,7 @@ function openPanel(kicker, title, bodyHtml) {
 function closePanel() {
   dom.panel.classList.remove("is-open");
   dom.panel.setAttribute("aria-hidden", "true");
+  document.body.classList.remove("panel-open");
 }
 
 function openIslandPanel() {
