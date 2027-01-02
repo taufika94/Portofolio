@@ -98,3 +98,13 @@
   - `portofolio-game/index.html`: asset query bumped to v=10.
 - Verification: Puppeteer 1440 and 390 pass; lanyard click and drag angles change and settle; 5 highlights match data; filters show 1 of 4 for ML and all 4 for Semua; flip and unflip switch inert faces; timeline progress 26% to 100% with 6 active items; marquee runs and stops under reduced motion; poster zoom 1.06 and lightbox opens; 0 overflow at 360/375/390/414; all visible targets >=44 px; 0 console errors; full content audit still passes.
 - Status: done
+
+### [2027-01-02] Progress #11: Add bee cursor, honey trail and mobile pollen tap
+
+- Context: Taman Madu stage 3 asked for a small bee cursor that follows movement, flaps wings, leaves a honey trail, spins over controls, keeps native text and form cursors, and becomes a pollen splash on phone taps.
+- Changes:
+  - `portofolio-game/js/main.js`: pointer-type aware cursor controller with mouse-follow bee, movement-angle facing, honey dot trail, button spin state, native cursor yield over text and forms, and touch/pen pollen bursts; disabled for reduced motion.
+  - `portofolio-game/styles.css`: bee cursor SVG styling, wing flap and spin keyframes, honey trail, pollen burst, coarse-pointer hiding and reduced-motion removal.
+  - `portofolio-game/index.html`: asset query bumped to v=11.
+- Verification: Puppeteer 1440 and 390 pass; bee follows to 560/430 and angles 0 to 90 deg; trail spawns; native cursor returns over text and injected input; Mode biasa button shows spin state and opens on click; project filter click still filters to 1 ML card; 0 overflow and 0 console errors; reduced motion creates no cursor layers; touch tap spawns 8 pollen sparks that clear; full content audit and mobile widths 360/375/390/414 still pass.
+- Status: done

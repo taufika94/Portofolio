@@ -1221,7 +1221,152 @@ function handleAction() {
   }
 }
 
+function initCursor() {
+  if (reducedMotion) return;
+
+  const TRAIL_DISTANCE = 14;
+  const POLLEN_COLORS = ["#ffd45c", "#8ee3b5", "#8fd3ff", "#ff7a6b", "#ffe9a8"];
+  const TEXT_SELECTOR = [
+    "p", "li", "h1", "h2", "h3", "h4", "h5", "h6", "span", "strong", "small", "b", "i", "em",
+    "label", "blockquote", "pre", "code", "dd", "dt", "figcaption", "address", "cite", "q", "time",
+  ].join(", ");
+  const FORM_SELECTOR = "input, textarea, select, option, label, [contenteditable='true']";
+  const INTERACTIVE_SELECTOR = "button, a[href], summary, [role='button'], [role='link']";
+
+  const trailLayer = document.createElement("div");
+  trailLayer.className = "cursor-fx-layer";
+  trailLayer.setAttribute("aria-hidden", "true");
+  const pollenLayer = document.createElement("div");
+  pollenLayer.className = "pollen-layer";
+  pollenLayer.setAttribute("aria-hidden", "true");
+  const bee = document.createElement("div");
+  bee.className = "bee-cursor";
+  bee.setAttribute("aria-hidden", "true");
+  bee.innerHTML = `
+    <div class="bee-facing">
+      <div class="bee-spin">
+        <svg viewBox="0 0 64 64" width="48" height="48" focusable="false">
+          <g class="bee-wing bee-wing-back">
+            <ellipse cx="27" cy="18" rx="11" ry="7" transform="rotate(-28 27 18)" fill="#d9f1ff" stroke="#332b5c" stroke-width="2.5" />
+          </g>
+          <g class="bee-wing bee-wing-front">
+            <ellipse cx="38" cy="16" rx="10" ry="6.5" transform="rotate(-12 38 16)" fill="#ffffff" stroke="#332b5c" stroke-width="2.5" />
+          </g>
+          <path d="M51 31c3-3 5-5 7-8M50 28c1-3 2-5 2-7" stroke="#332b5c" stroke-width="2.2" fill="none" stroke-linecap="round" />
+          <path class="bee-stinger" d="M15 36l-8 2 8 4z" fill="#332b5c" />
+          <ellipse cx="33" cy="37" rx="18" ry="12" fill="#ffd45c" stroke="#332b5c" stroke-width="3" />
+          <path d="M25 26c-2 7-2 15 0 22M34 25c-2 8-2 16 0 24" stroke="#332b5c" stroke-width="4.5" fill="none" stroke-linecap="round" />
+          <circle cx="48" cy="34" r="9" fill="#ffd45c" stroke="#332b5c" stroke-width="3" />
+          <circle cx="52" cy="32" r="2.2" fill="#332b5c" />
+          <circle cx="54" cy="38" r="2.5" fill="#ff7a6b" opacity="0.75" />
+        </svg>
+      </div>
+    </div>
+  `;
+  document.body.append(trailLayer, pollenLayer, bee);
+
+  const state = {
+    x: -100,
+    y: -100,
+    angle: 0,
+    visible: false,
+    lastTrailX: -100,
+    lastTrailY: -100,
+  };
+
+  function hideBee() {
+    if (!state.visible && !document.documentElement.classList.contains("bee-cursor-on")) return;
+    state.visible = false;
+    document.documentElement.classList.remove("bee-cursor-on");
+    bee.classList.remove("is-visible", "is-over-button");
+  }
+
+  function spawnHoney(x, y) {
+    const dot = document.createElement("span");
+    dot.className = "honey-dot";
+    const size = 5 + Math.random() * 3;
+    dot.style.left = `${x + (Math.random() - 0.5) * 5}px`;
+    dot.style.top = `${y + (Math.random() - 0.5) * 5}px`;
+    dot.style.width = `${size}px`;
+    dot.style.height = `${size}px`;
+    dot.addEventListener("animationend", () => dot.remove(), { once: true });
+    trailLayer.appendChild(dot);
+    while (trailLayer.childElementCount > 26) trailLayer.firstElementChild?.remove();
+  }
+
+  function spawnPollen(x, y) {
+    while (pollenLayer.childElementCount > 40) pollenLayer.firstElementChild?.remove();
+    const count = 8;
+    for (let index = 0; index < count; index += 1) {
+      const spark = document.createElement("span");
+      spark.className = `pollen-spark${index % 3 === 0 ? " is-star" : ""}`;
+      const angle = (Math.PI * 2 * index) / count + Math.random() * 0.5;
+      const distance = 26 + Math.random() * 34;
+      spark.style.left = `${x}px`;
+      spark.style.top = `${y}px`;
+      spark.style.setProperty("--dx", `${Math.cos(angle) * distance}px`);
+      spark.style.setProperty("--dy", `${Math.sin(angle) * distance + 8}px`);
+      spark.style.setProperty("--rot", `${Math.round(Math.random() * 160 - 80)}deg`);
+      spark.style.setProperty("--size", `${5 + Math.random() * 5}px`);
+      spark.style.setProperty("--color", POLLEN_COLORS[index % POLLEN_COLORS.length]);
+      spark.addEventListener("animationend", () => spark.remove(), { once: true });
+      pollenLayer.appendChild(spark);
+    }
+  }
+
+  function updatePointer(event) {
+    if (event.pointerType !== "mouse") return;
+    const target = event.target instanceof Element ? event.target : null;
+    const usesFormCursor = Boolean(target?.closest(FORM_SELECTOR));
+    const usesTextCursor = !usesFormCursor && !target?.closest(INTERACTIVE_SELECTOR) && Boolean(target?.closest(TEXT_SELECTOR));
+    if (usesFormCursor || usesTextCursor) {
+      hideBee();
+      state.x = event.clientX;
+      state.y = event.clientY;
+      return;
+    }
+
+    const dx = event.clientX - state.x;
+    const dy = event.clientY - state.y;
+    if (state.visible && Math.hypot(dx, dy) > 1.2) state.angle = (Math.atan2(dy, dx) * 180) / Math.PI;
+    state.x = event.clientX;
+    state.y = event.clientY;
+
+    const interactive = Boolean(target?.closest(INTERACTIVE_SELECTOR));
+    bee.style.setProperty("--bee-x", `${state.x}px`);
+    bee.style.setProperty("--bee-y", `${state.y}px`);
+    bee.style.setProperty("--bee-angle", `${state.angle.toFixed(1)}deg`);
+    if (!state.visible) {
+      state.visible = true;
+      document.documentElement.classList.add("bee-cursor-on");
+      bee.classList.add("is-visible");
+      state.lastTrailX = state.x;
+      state.lastTrailY = state.y;
+    }
+    bee.classList.toggle("is-over-button", interactive);
+
+    if (Math.hypot(state.x - state.lastTrailX, state.y - state.lastTrailY) >= TRAIL_DISTANCE) {
+      state.lastTrailX = state.x;
+      state.lastTrailY = state.y;
+      spawnHoney(state.x, state.y);
+    }
+  }
+
+  document.addEventListener("pointermove", updatePointer, { passive: true });
+  document.addEventListener("pointerdown", (event) => {
+    if (event.pointerType === "mouse") {
+      updatePointer(event);
+    } else if (event.pointerType === "touch" || event.pointerType === "pen") {
+      hideBee();
+      spawnPollen(event.clientX, event.clientY);
+    }
+  }, { passive: true });
+  document.documentElement.addEventListener("pointerleave", hideBee);
+  window.addEventListener("blur", hideBee);
+}
+
 async function init() {
+  initCursor();
   attachUiEvents();
   const touch = setupTouchControls();
 
