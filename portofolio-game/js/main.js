@@ -10,6 +10,7 @@ import {
   posters,
   profile,
   projects,
+  routes,
   skills,
   whyCards,
 } from "./data/content.js";
@@ -77,6 +78,7 @@ let sceneRef = null;
 let timerRef = null;
 let animationCallback = null;
 let nearSignIndex = -1;
+let nearRouteObject = null;
 let plainIconObserver = null;
 let gameApi = null;
 let activeIslandIndex = 0;
@@ -270,7 +272,7 @@ function islandPanelContent(island, index) {
       .map((card) => `<div class="why-item"><h3>${escapeHtml(card.title)}</h3><p>${escapeHtml(card.text)}</p></div>`)
       .join("");
     return {
-      title: "Selamat datang di Pulau Awal",
+      title: "Selamat datang di Sarang Utama",
       body: `
         ${profileHeroHtml()}
         <div class="action-row">
@@ -282,7 +284,7 @@ function islandPanelContent(island, index) {
           <h3>Kenapa Saya?</h3>
           <div class="why-list">${whyHtml}</div>
         </div>
-        <p>Jelajahi 9 pulau lewat jembatan, tombol Sebelumnya dan Berikutnya, atau peta. Kumpulkan bintang di setiap pulau.</p>
+        <p>Jelajahi 9 pulau lewat jembatan, bunga portal, awan lompat, kereta madu, atau peta. Kumpulkan bintang di setiap pulau.</p>
       `,
     };
   }
@@ -332,31 +334,8 @@ function islandPanelContent(island, index) {
   }
 
   if (island.id === "galeri") {
-    const list = projects
-      .map((project) => `
-        <article class="panel-project">
-          <button class="panel-project-media" type="button" data-lightbox-src="${project.image}" data-lightbox-caption="${escapeHtml(project.title)}" aria-label="Perbesar gambar ${escapeHtml(project.shortTitle)}">
-            <img src="${project.image}" alt="${escapeHtml(project.shortTitle)}" loading="lazy" width="1400" height="900" />
-          </button>
-          <div class="panel-project-body">
-            <p class="panel-project-tag">${escapeHtml(project.badge)} · ${escapeHtml(project.tag)}</p>
-            <h3>${escapeHtml(project.title)}</h3>
-            <p>${escapeHtml(project.description)}</p>
-            ${project.detail ? `<details class="panel-details"><summary>Lihat detail proyek</summary>${projectDetailHtml(project)}</details>` : ""}
-            <div class="pill-row">
-              ${project.links
-                .map((link) =>
-                  link.url === "#"
-                    ? `<span class="pill pill-coral">Figma Prototype: link belum tersedia di data lama</span>`
-                    : `<a class="pill pill-mint panel-link" href="${link.url}" target="_blank" rel="noopener">${escapeHtml(link.label)}</a>`,
-                )
-                .join("")}
-            </div>
-          </div>
-        </article>
-      `)
-      .join("");
-    return { title: "Galeri Proyek", body: `<div class="panel-stack">${list}</div>` };
+    const list = projects.map(projectCardMarkup).join("");
+    return { title: "Pulau Proyek", body: `<div class="panel-stack">${list}</div>` };
   }
 
   if (island.id === "jalur") {
@@ -370,7 +349,7 @@ function islandPanelContent(island, index) {
         </article>
       `)
       .join("");
-    return { title: "Jalur Pengalaman", body: `<div class="panel-stack">${list}</div>` };
+    return { title: "Rel Perjalanan", body: `<div class="panel-stack">${list}</div>` };
   }
 
   if (island.id === "prestasi") {
@@ -382,7 +361,7 @@ function islandPanelContent(island, index) {
       .map((card) => `<div class="why-item"><h3>${escapeHtml(card.title)}</h3><p>${escapeHtml(card.text)}</p></div>`)
       .join("");
     return {
-      title: "Puncak Prestasi",
+      title: "Menara Prestasi",
       body: `<div class="panel-stack">${list}</div><div class="info-box"><h3>Bukti kerja</h3><div class="why-list">${why}</div></div>`,
     };
   }
@@ -397,7 +376,7 @@ function islandPanelContent(island, index) {
       `)
       .join("");
     return {
-      title: "Studio Poster",
+      title: "Galeri Angin",
       body: `<p>Ketuk poster untuk membuka pratinjau ukuran besar.</p><div class="panel-poster-grid">${list}</div>`,
     };
   }
@@ -413,10 +392,65 @@ function islandPanelContent(island, index) {
         </article>
       `)
       .join("");
-    return { title: "Pulau Akademia", body: `<div class="panel-stack">${list}</div>` };
+    return { title: "Kampus Awan", body: `<div class="panel-stack">${list}</div>` };
   }
 
-  return { title: "Kantor Pos", body: contactBodyHtml() };
+  return { title: "Kantor Pos Lebah", body: contactBodyHtml() };
+}
+
+function projectCardMarkup(project) {
+  return `
+    <article class="panel-project">
+      <button class="panel-project-media" type="button" data-lightbox-src="${project.image}" data-lightbox-caption="${escapeHtml(project.title)}" aria-label="Perbesar gambar ${escapeHtml(project.shortTitle)}">
+        <img src="${project.image}" alt="${escapeHtml(project.shortTitle)}" loading="lazy" width="1400" height="900" />
+      </button>
+      <div class="panel-project-body">
+        <p class="panel-project-tag">${escapeHtml(project.badge)} · ${escapeHtml(project.tag)}</p>
+        <h3>${escapeHtml(project.title)}</h3>
+        <p>${escapeHtml(project.description)}</p>
+        ${project.detail ? `<details class="panel-details"><summary>Lihat detail proyek</summary>${projectDetailHtml(project)}</details>` : ""}
+        <div class="pill-row">
+          ${project.links
+            .map((link) =>
+              link.url === "#"
+                ? `<span class="pill pill-coral">Figma Prototype: link belum tersedia di data lama</span>`
+                : `<a class="pill pill-mint panel-link" href="${link.url}" target="_blank" rel="noopener">${escapeHtml(link.label)}</a>`,
+            )
+            .join("")}
+        </div>
+      </div>
+    </article>
+  `;
+}
+
+function openProjectPanel(projectId) {
+  const project = projects.find((item) => item.id === projectId);
+  if (!project) return;
+  openPanel("Pulau Proyek · Proyek & Karya", project.title, `<div class="panel-stack">${projectCardMarkup(project)}</div>`);
+}
+
+function openExperiencePanel(experienceIndex) {
+  const item = experience[experienceIndex];
+  if (!item) return;
+  openPanel(
+    "Rel Perjalanan · Pengalaman",
+    item.company,
+    `<div class="panel-stack"><article class="why-item"><h3>${escapeHtml(item.role)}</h3><p>${escapeHtml(item.date)}</p><ul class="panel-bullets">${item.points.map((point) => `<li>${escapeHtml(point)}</li>`).join("")}</ul></article></div>`,
+  );
+}
+
+function openRouteChooser(routeList) {
+  const buttons = routeList
+    .map(
+      (route) =>
+        `<button class="btn btn-yellow route-choice" type="button" data-route-id="${route.id}">${escapeHtml(route.label)} ke ${escapeHtml(route.destinationLabel)}</button>`,
+    )
+    .join("");
+  openPanel(
+    "Kebun Keahlian · Portal Bunga",
+    "Pilih Tujuan Portal",
+    `<p>Bunga sudah mekar. Pilih jalan yang ingin dibuka.</p><div class="action-row route-choices">${buttons}</div>`,
+  );
 }
 
 function openIslandPanel(index = activeIslandIndex) {
@@ -428,7 +462,7 @@ function openIslandPanel(index = activeIslandIndex) {
 }
 
 function openContactPanel() {
-  openPanel("Kantor Pos · Kontak", "Hubungi Taufika", contactBodyHtml());
+  openPanel("Kantor Pos Lebah · Kontak", "Hubungi Taufika", contactBodyHtml());
 }
 
 function renderMapList() {
@@ -485,6 +519,22 @@ function openLightboxFrom(trigger) {
   lightboxItems = items;
   lightboxIndex = index;
   lightboxTrigger = trigger;
+  updateLightbox();
+  dom.lightbox.hidden = false;
+  document.body.classList.add("lightbox-open");
+  dom.lightboxClose.focus();
+}
+
+function openPosterLightbox(index) {
+  const safeIndex = Math.max(0, Math.min(posters.length - 1, Number(index) || 0));
+  lightboxItems = posters.map((poster) => ({
+    dataset: {
+      lightboxSrc: poster.image,
+      lightboxCaption: `${poster.title} · ${poster.meta}`,
+    },
+  }));
+  lightboxIndex = safeIndex;
+  lightboxTrigger = null;
   updateLightbox();
   dom.lightbox.hidden = false;
   document.body.classList.add("lightbox-open");
@@ -1117,6 +1167,11 @@ function attachUiEvents() {
       openContactPanel();
       return;
     }
+    const routeButton = event.target.closest("[data-route-id]");
+    if (routeButton) {
+      gameApi?.travelRoute(routeButton.dataset.routeId);
+      return;
+    }
     if (event.target.closest("[data-open-plain]")) showPlainView();
   });
   dom.plainView.addEventListener("pointerdown", (event) => {
@@ -1211,6 +1266,10 @@ function setupTouchControls() {
 
 function handleAction() {
   if (!mascotRef) return;
+  if (nearRouteObject) {
+    gameApi?.travelRoute?.(nearRouteObject.route.id);
+    return;
+  }
   if (nearSignIndex >= 0) {
     openIslandPanel(nearSignIndex);
   } else {
@@ -1415,7 +1474,22 @@ async function init() {
     const camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.1, 120);
     cameraRef = camera;
 
-    const world = createWorld(scene, islands);
+    const world = createWorld(scene, islands, {
+      routes,
+      data: {
+        profile,
+        about,
+        whyCards,
+        projects,
+        experience,
+        certifications,
+        posters,
+        skills,
+        education,
+        contact,
+        footer,
+      },
+    });
     worldRef = world;
 
     setLoading(72, "Membangunkan Tufi...");
@@ -1474,6 +1548,18 @@ async function init() {
       return { points, cumulative, total: Math.max(total, 0.001) };
     }
 
+    function buildDirectTravelPath(fromX, fromZ, targetX, targetZ) {
+      const distance = Math.hypot(targetX - fromX, targetZ - fromZ);
+      return {
+        points: [
+          { x: fromX, z: fromZ },
+          { x: targetX, z: targetZ },
+        ],
+        cumulative: [0, distance],
+        total: Math.max(distance, 0.001),
+      };
+    }
+
     function sampleTravelPath(state, distance) {
       const { points, cumulative, total } = state;
       const target = Math.max(0, Math.min(total, distance));
@@ -1497,6 +1583,7 @@ async function init() {
       travel = null;
       const last = state.points[state.points.length - 1];
       mascot.group.position.x = last.x;
+      mascot.group.position.y = 0;
       mascot.group.position.z = last.z;
       mascot.setWalking(false);
       if (skipped || reducedMotion) {
@@ -1514,7 +1601,47 @@ async function init() {
       updateNavUi();
       audio.play("hello");
       if (skipped) showToast(`Tiba di ${islands[activeIslandIndex].name}.`, 1500);
-      if (openPanelAfter && state.openPanel) openIslandPanel(activeIslandIndex);
+      if (openPanelAfter && state.openPanel) {
+        if (state.targetProject) openProjectPanel(state.targetProject);
+        else openIslandPanel(activeIslandIndex);
+      }
+    }
+
+    function travelToRoute(routeId, { openPanel = true } = {}) {
+      const route = world.routes.find((item) => item.id === routeId);
+      if (!route) return;
+      const target = islands.findIndex((island) => island.id === route.to);
+      if (target < 0) return;
+      if (travel) finishTravel(true, false);
+      closePanel();
+      if (route.type === "flower" && route.flowerId) {
+        const source = world.islands.find((island) => island.id === route.from);
+        if (source) world.bloomFlower(source.index, route.flowerId);
+      }
+      const targetIsland = world.islands[target];
+      const path = buildDirectTravelPath(
+        mascot.group.position.x,
+        mascot.group.position.z,
+        targetIsland.x,
+        ARRIVAL_Z,
+      );
+      const lift = route.type === "cloud" || route.type === "return" ? 2.7 : route.type === "flower" ? 0.9 : 0;
+      const duration = reducedMotion ? 0.01 : Math.min(1.9, Math.max(0.75, path.total * 0.055));
+      travel = {
+        ...path,
+        startedAt: performance.now(),
+        duration,
+        targetIndex: target,
+        openPanel,
+        targetProject: route.targetProject || null,
+        mode: route.type,
+        lift,
+        routeId: route.id,
+      };
+      mascot.group.position.y = 0;
+      updateNavUi();
+      audio.play("jump");
+      showToast(`${route.label} membuka jalan ke ${route.destinationLabel}.`, 1800);
     }
 
     function travelTo(targetIndex, { openPanel = true } = {}) {
@@ -1553,15 +1680,35 @@ async function init() {
       travelTo(target, { openPanel: true });
     }
 
-    gameApi = { travelTo, stepIsland, skipTravel };
+    gameApi = { travelTo, travelRoute: travelToRoute, stepIsland, skipTravel };
     updateNavUi();
     if (new URLSearchParams(window.location.search).has("debug")) {
       window.__portfolioGame = {
         world,
         mascot,
         camera,
+        travelTo: (index) => travelTo(index, { openPanel: true }),
+        travelRoute: (routeId) => travelToRoute(routeId),
         getTravel: () => travel,
         getActiveIslandIndex: () => activeIslandIndex,
+        debugPick: (clientX, clientY) => {
+          const rect = dom.canvas.getBoundingClientRect();
+          pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+          pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+          raycaster.setFromCamera(pointer, camera);
+          const hits = raycaster.intersectObjects([...world.pickables, mascot.group], true);
+          return hits.slice(0, 8).map((item) => {
+            const marker = findMarker(item.object);
+            return {
+              distance: Number(item.distance.toFixed(2)),
+              name: item.object.name,
+              parentName: item.object.parent?.name || "",
+              marker: marker ? { ...marker.userData } : null,
+              islandIndex: item.object.userData?.islandIndex ?? null,
+              point: item.point.toArray().map((n) => Number(n.toFixed(2))),
+            };
+          });
+        },
       };
     }
 
@@ -1611,6 +1758,81 @@ async function init() {
       return false;
     }
 
+    function findMarker(object) {
+      let current = object;
+      while (current) {
+        const data = current.userData;
+        if (data) {
+          if (data.routeId || data.routeIds || data.flowerId) return current;
+          if (data.action || data.projectId || data.toggleId) return current;
+          if (Number.isInteger(data.experienceIndex) || Number.isInteger(data.posterIndex)) return current;
+        }
+        current = current.parent;
+      }
+      return null;
+    }
+
+    function handleMarker(marker) {
+      if (marker.userData.routeId) {
+        travelToRoute(marker.userData.routeId);
+        return true;
+      }
+      if (marker.userData.routeIds) {
+        const matches = world.routes.filter((route) => marker.userData.routeIds.includes(route.id));
+        if (matches.length === 1) travelToRoute(matches[0].id);
+        else if (matches.length > 1) openRouteChooser(matches);
+        return true;
+      }
+      if (marker.userData.flowerId) {
+        const flowerId = marker.userData.flowerId;
+        const islandIndex = findIslandIndex(marker);
+        if (islandIndex === null) return false;
+        const flower = world.bloomFlower(islandIndex, flowerId);
+        const matches = world.routes.filter(
+          (route) => route.from === islands[islandIndex].id && route.flowerId === flowerId,
+        );
+        if (matches.length === 1) {
+          travelToRoute(matches[0].id);
+        } else if (matches.length > 1) {
+          openRouteChooser(matches);
+        } else if (flower) {
+          audio.play("star");
+          showToast(`Bunga ${flower.label} mekar.`, 1800);
+        }
+        return true;
+      }
+      if (marker.userData.action === "download-cv") {
+        const link = document.createElement("a");
+        link.href = profile.cv;
+        link.download = "";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        audio.play("star");
+        showToast("CV Taufika diunduh.", 1800);
+        return true;
+      }
+      if (marker.userData.toggleId) {
+        const message = world.interact(marker.userData.toggleId);
+        audio.play("hello");
+        showToast(message || "Aksi selesai.", 2200);
+        return true;
+      }
+      if (marker.userData.projectId) {
+        openProjectPanel(marker.userData.projectId);
+        return true;
+      }
+      if (Number.isInteger(marker.userData.experienceIndex)) {
+        openExperiencePanel(marker.userData.experienceIndex);
+        return true;
+      }
+      if (Number.isInteger(marker.userData.posterIndex)) {
+        openPosterLightbox(marker.userData.posterIndex);
+        return true;
+      }
+      return false;
+    }
+
     function handleCanvasTap(clientX, clientY) {
       if (!dom.lightbox.hidden) return;
       const rect = dom.canvas.getBoundingClientRect();
@@ -1620,19 +1842,27 @@ async function init() {
       const targets = [...world.pickables, mascot.group];
       const hits = raycaster.intersectObjects(targets, true);
       if (!hits.length) return;
-      const hit = hits[0].object;
-      const star = findCollectable(hit);
-      if (star) {
-        collectStarItem(star);
-        return;
+      for (const item of hits) {
+        const hit = item.object;
+        const star = findCollectable(hit);
+        if (star) {
+          collectStarItem(star);
+          return;
+        }
+        const marker = findMarker(hit);
+        if (marker && handleMarker(marker)) return;
       }
-      const islandIndex = findIslandIndex(hit);
-      if (islandIndex !== null) {
-        if (islandIndex === activeIslandIndex && !travel) openIslandPanel(islandIndex);
-        else travelTo(islandIndex, { openPanel: true });
-        return;
+      for (const item of hits) {
+        const hit = item.object;
+        const islandIndex = findIslandIndex(hit);
+        if (islandIndex !== null) {
+          if (islandIndex === activeIslandIndex && !travel) openIslandPanel(islandIndex);
+          else travelTo(islandIndex, { openPanel: true });
+          return;
+        }
       }
-      if (isDescendantOf(hit, mascot.group)) {
+      const last = hits[0].object;
+      if (isDescendantOf(last, mascot.group)) {
         mascot.react();
         mascot.wave();
         audio.play("hello");
@@ -1779,6 +2009,8 @@ async function init() {
           const targetAngle = Math.atan2(sample.dx, sample.dz);
           mascot.group.rotation.y = lerpAngle(mascot.group.rotation.y, targetAngle, 1 - Math.exp(-14 * delta));
         }
+        const lift = travel.lift || 0;
+        mascot.group.position.y = lift ? Math.sin(Math.PI * progress) * lift : 0;
         mascot.setWalking(progress < 1);
         if (progress >= 1) finishTravel(false, true);
       } else {
@@ -1828,10 +2060,20 @@ async function init() {
           break;
         }
       }
+      nearRouteObject = null;
+      let nearestRouteDistance = 1.75;
+      for (const item of world.routeObjects) {
+        const distanceToRoute = Math.hypot(px - item.position.x, pz - item.position.z);
+        if (distanceToRoute < nearestRouteDistance) {
+          nearestRouteDistance = distanceToRoute;
+          nearRouteObject = item;
+        }
+      }
 
       if (dom.sceneHint) {
-        let hint = "WASD atau panah untuk jalan, Spasi untuk lompat, klik pulau untuk menyeberang.";
+        let hint = "WASD atau panah untuk jalan, Spasi untuk lompat, klik bunga portal, awan, atau pulau untuk menyeberang.";
         if (travel) hint = `Tufi menyeberang ke ${islands[travel.targetIndex].name}. Tekan apa saja untuk melewati.`;
+        else if (nearRouteObject) hint = `Dekat ${nearRouteObject.route.label}: tekan E atau Aksi untuk pergi ke ${nearRouteObject.route.destinationLabel}.`;
         else if (nearSignIndex >= 0) hint = `Dekat papan ${islands[nearSignIndex].name}: tekan E, Aksi, atau klik papan untuk membuka.`;
         if (dom.sceneHint.textContent !== hint) dom.sceneHint.textContent = hint;
       }
@@ -1876,7 +2118,7 @@ async function init() {
       if (window.innerWidth >= 861) {
         openIslandPanel();
       } else {
-        showToast("Ketuk papan pulau, tombol Aksi, atau Menu cepat untuk membuka Pulau Awal.", 3200);
+        showToast("Ketuk papan pulau, tombol Aksi, atau Menu cepat untuk membuka Sarang Utama.", 3200);
       }
     }, 550);
   } catch (error) {

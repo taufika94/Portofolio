@@ -108,3 +108,14 @@
   - `portofolio-game/index.html`: asset query bumped to v=11.
 - Verification: Puppeteer 1440 and 390 pass; bee follows to 560/430 and angles 0 to 90 deg; trail spawns; native cursor returns over text and injected input; Mode biasa button shows spin state and opens on click; project filter click still filters to 1 ML card; 0 overflow and 0 console errors; reduced motion creates no cursor layers; touch tap spawns 8 pollen sparks that clear; full content audit and mobile widths 360/375/390/414 still pass.
 - Status: done
+
+### [2027-01-02] Progress #12: Build Taman Madu islands, portals, clouds and honey train
+
+- Context: Taman Madu stage 4 asked for themed island scenes, at least two routes per island, contextual skill flower portals, a return route from the last island to Sarang Utama, and inspectable project and portfolio objects.
+- Changes:
+  - `portofolio-game/js/data/content.js`: renamed all 9 islands to Taman Madu names and added 8 route definitions for clouds, PHP/Figma flower portals and the honey train, including the return cloud from Kantor Pos Lebah to Sarang Utama.
+  - `portofolio-game/js/adapters/world.js`: wired themed builders for all 9 islands, per-island animation and interaction environment, route visuals with labels and hit areas, flower portal rings and raised signs, 3D marker pickables, flower bloom, fridge/recycle interactions and route helpers.
+  - `portofolio-game/js/main.js`: added route travel with cloud lift, flower bloom, Figma destination chooser, project-experience-poster deep panels, CV and toggle handling, deferred island raycast fallback, near-route E/Aksi interaction, Taman Madu labels and debug route hooks.
+  - `portofolio-game/index.html` and `portofolio-game/styles.css`: updated Taman Madu copy, fixed mojibake separators, added route chooser layout and bumped assets to v=12.
+- Verification: stage4 audit passed 8/8 route destinations with correct project panels; min routes per island 2; PHP/Figma portal flowers bloom; Figma 3D label opens chooser and routes to Zero Waste Kitchen; cloud 3D click and E key travel to Kebun Keahlian; project mini click, fridge toggle, poster lightbox and map jumps pass; 0 overflow and 44 px targets at 360/375/390/414; reduced motion route passes; auditE content audit and auditCursor pass; 0 console errors.
+- Status: done

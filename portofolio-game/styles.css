@@ -628,6 +628,10 @@ ul {
   grid-column: 1 / -1;
 }
 
+.action-row.route-choices {
+  grid-template-columns: 1fr;
+}
+
 .why-list {
   display: grid;
   gap: 10px;
