@@ -88,3 +88,13 @@
   - `portofolio-game/js/data/content.js`: added PT Andara Rejo Makmur (Head of Product IT, November 2026 - Sekarang) and PT Semar Nusantara (Admin Hitung, September 2025 - November 2025) with the exact supplied bullets; all 4 old entries untouched.
 - Verification: Puppeteer 1440 and 390 pass; Mode biasa and Jalur Petualangan panel each show 6 cards in newest-first order; new bullets present; 0 horizontal overflow; 0 console errors.
 - Status: done
+
+### [2027-01-02] Progress #10: Enrich Mode biasa with bento, lanyard, filters and timeline
+
+- Context: Taman Madu stage 2 asked for a rich but tidy Mode biasa with bento sections, interactive ID card, highlight numbers, flip/filter projects, skill marquee, scroll timeline and poster zoom.
+- Changes:
+  - `portofolio-game/js/main.js`: lanyard ID card pendulum with click impulse, drag and release physics; highlight strip from portfolio metrics; project flip cards with category filters and inert faces; skill marquee; scroll-driven experience timeline; reduced-motion guards.
+  - `portofolio-game/styles.css`: honeycomb background, lanyard card frame, bento section variants, flip and filter styles, timeline rail and marquee, poster zoom, responsive mobile rules and reduced-motion resets.
+  - `portofolio-game/index.html`: asset query bumped to v=10.
+- Verification: Puppeteer 1440 and 390 pass; lanyard click and drag angles change and settle; 5 highlights match data; filters show 1 of 4 for ML and all 4 for Semua; flip and unflip switch inert faces; timeline progress 26% to 100% with 6 active items; marquee runs and stops under reduced motion; poster zoom 1.06 and lightbox opens; 0 overflow at 360/375/390/414; all visible targets >=44 px; 0 console errors; full content audit still passes.
+- Status: done

@@ -83,6 +83,49 @@ let activeIslandIndex = 0;
 let travel = null;
 let lightboxItems = [];
 let lightboxIndex = 0;
+let plainInteractionsReady = false;
+let timelineTicking = false;
+
+const PROJECT_FILTERS = [
+  { id: "all", label: "Semua" },
+  { id: "web", label: "Web" },
+  { id: "ml", label: "Machine Learning" },
+  { id: "uiux", label: "UI/UX" },
+  { id: "mobile", label: "Mobile" },
+];
+
+const PROJECT_CATEGORY_BY_BADGE = {
+  "Featured Project": "web",
+  "Machine Learning": "ml",
+  "UI/UX Design": "uiux",
+  "Mobile App": "mobile",
+};
+
+const HIGHLIGHTS = [
+  { value: "3.68", label: "IPK", note: "dari 4.00", icon: "cap", tone: "mint" },
+  { value: "171", label: "Test pass", note: "Black Box Innagroup", icon: "chart", tone: "sky" },
+  { value: "45+", label: "Fitur", note: "Website Innagroup", icon: "layers", tone: "yellow" },
+  { value: "1,04%", label: "RMSE turun", note: "Rekomendasi film", icon: "trend", tone: "coral" },
+  { value: "2,82%", label: "MAE turun", note: "Rekomendasi film", icon: "trend", tone: "cream" },
+];
+
+const idCardSwing = {
+  card: null,
+  swing: null,
+  angle: 0,
+  velocity: 0,
+  dragging: false,
+  moved: false,
+  pointerId: null,
+  startX: 0,
+  startAngle: 0,
+  lastX: 0,
+  lastTime: 0,
+  direction: 1,
+  raf: 0,
+  lastFrame: 0,
+  suppressClickUntil: 0,
+};
 
 function escapeHtml(value) {
   return String(value)
@@ -109,6 +152,7 @@ const ICON_PATHS = {
   book: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5v-15Z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20v3H6.5A2.5 2.5 0 0 1 4 20.5Z"/>',
   arrow: '<path d="M7 17 17 7"/><path d="M9 7h8v8"/>',
   spark: '<path d="m12 3 1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8L12 3Z"/><path d="m18.5 15 .9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9.9-2.1Z"/>',
+  trend: '<path d="m3 7 6 6 4-4 7 7"/><path d="M20 10v6h-6"/>',
 };
 
 function icon(name, inline = false) {
@@ -500,11 +544,311 @@ function plainHeroHtml() {
         </div>
       </div>
       <div class="plain-hero-side">
-        <img class="plain-hero-img" src="${profile.photo}" alt="Foto profil Taufika Retno Wulan" width="400" height="400" fetchpriority="high" />
-        <p class="plain-status"><span aria-hidden="true"></span>${escapeHtml(profile.status)}</p>
+        <div class="plain-lanyard">
+          <div class="plain-lanyard-swing">
+            <span class="plain-lanyard-strap" aria-hidden="true"></span>
+            <span class="plain-lanyard-clip" aria-hidden="true"></span>
+            <button class="plain-id-card" type="button" aria-label="Kartu identitas ${escapeHtml(profile.name)}. Klik untuk mengayun, atau tarik kartunya.">
+              <span class="plain-id-top">
+                <span class="plain-id-brand" aria-hidden="true">T</span>
+                <span class="plain-id-label">Kartu Anggota</span>
+              </span>
+              <img class="plain-id-photo" src="${profile.photo}" alt="Foto profil ${escapeHtml(profile.name)}" width="400" height="400" fetchpriority="high" draggable="false" />
+              <span class="plain-id-name">${escapeHtml(profile.name)}</span>
+              <span class="plain-id-role">${escapeHtml(profile.role)}</span>
+              <span class="plain-id-status"><span aria-hidden="true"></span>${escapeHtml(profile.status)}</span>
+              <span class="plain-id-stripes" aria-hidden="true"></span>
+            </button>
+          </div>
+        </div>
+        <p class="plain-lanyard-hint">Klik kartu untuk mengayun, tarik untuk menariknya.</p>
       </div>
     </section>
   `;
+}
+
+function plainHighlightsHtml() {
+  return `
+    <section class="plain-highlights" aria-label="Angka sorotan">
+      ${HIGHLIGHTS.map((item) => `
+        <article class="plain-highlight tone-${item.tone}">
+          <div class="plain-highlight-top">${icon(item.icon)}<span>${escapeHtml(item.note)}</span></div>
+          <strong>${escapeHtml(item.value)}</strong>
+          <p>${escapeHtml(item.label)}</p>
+        </article>
+      `).join("")}
+    </section>
+  `;
+}
+
+function projectCardHtml(project) {
+  const category = PROJECT_CATEGORY_BY_BADGE[project.badge] || "web";
+  const linksHtml = project.links
+    .map((link) =>
+      link.url === "#"
+        ? `<span class="pill pill-coral">Figma Prototype: link belum tersedia di data lama</span>`
+        : `<a href="${link.url}" target="_blank" rel="noopener">${icon("arrow", true)}${escapeHtml(link.label)}</a>`,
+    )
+    .join("");
+  const detailHtml = project.detail ? projectDetailHtml(project) : `<p>${escapeHtml(project.description)}</p>`;
+  return `
+    <div class="project-card-wrap" data-project-category="${category}" data-project-id="${project.id}">
+      <div class="project-flip">
+        <article class="plain-project project-front">
+          <button class="plain-project-media" type="button" data-lightbox-src="${project.image}" data-lightbox-caption="${escapeHtml(project.title)}" aria-label="Perbesar gambar ${escapeHtml(project.shortTitle)}">
+            <img src="${project.image}" alt="${escapeHtml(project.shortTitle)}" loading="lazy" width="1400" height="900" />
+          </button>
+          <div class="plain-project-body">
+            <div class="plain-project-meta">
+              <span class="project-badge">${escapeHtml(project.badge)}</span>
+              <span class="project-tag">${escapeHtml(project.tag)}</span>
+            </div>
+            <h3>${escapeHtml(project.title)}</h3>
+            <p>${escapeHtml(project.description)}</p>
+            <div class="plain-links">${linksHtml}</div>
+            <button class="project-flip-btn" type="button" data-flip-project aria-expanded="false">
+              ${icon("layers", true)}<span>Lihat detail proyek</span>
+            </button>
+          </div>
+        </article>
+        <article class="plain-project project-back" aria-hidden="true" inert>
+          <div class="plain-project-body project-back-body">
+            <div class="plain-project-meta">
+              <span class="project-badge">${escapeHtml(project.badge)}</span>
+              <span class="project-tag">${escapeHtml(project.tag)}</span>
+            </div>
+            <h3>${escapeHtml(project.title)}</h3>
+            ${detailHtml}
+            <div class="plain-links">${linksHtml}</div>
+            <button class="project-flip-btn" type="button" data-flip-project aria-expanded="true">
+              ${icon("layers", true)}<span>Kembali ke depan</span>
+            </button>
+          </div>
+        </article>
+      </div>
+    </div>
+  `;
+}
+
+function skillMarqueeHtml() {
+  const items = skills.flatMap((group) => group.items);
+  const groupHtml = items.map((item) => `<span class="skill-marquee-pill">${escapeHtml(item)}</span>`).join("");
+  return `
+    <div class="skill-marquee" aria-label="Marquee keahlian">
+      <div class="skill-marquee-track">
+        <div class="skill-marquee-group">${groupHtml}</div>
+        <div class="skill-marquee-group" aria-hidden="true">${groupHtml}</div>
+      </div>
+    </div>
+  `;
+}
+
+function setProjectFlip(card, flipped, focus = false) {
+  const flip = card.querySelector(".project-flip");
+  const front = card.querySelector(".project-front");
+  const back = card.querySelector(".project-back");
+  if (!flip || !front || !back) return;
+  flip.classList.toggle("is-flipped", flipped);
+  front.inert = flipped;
+  back.inert = !flipped;
+  front.setAttribute("aria-hidden", String(flipped));
+  back.setAttribute("aria-hidden", String(!flipped));
+  for (const button of card.querySelectorAll("[data-flip-project]")) {
+    button.setAttribute("aria-expanded", String(flipped));
+  }
+  if (focus) {
+    const target = (flipped ? back : front).querySelector("[data-flip-project]");
+    target?.focus({ preventScroll: true });
+  }
+}
+
+function applyProjectFilter(filter) {
+  const cards = [...dom.plainMain.querySelectorAll(".project-card-wrap")];
+  let visible = 0;
+  for (const button of dom.plainMain.querySelectorAll("[data-project-filter]")) {
+    const active = button.dataset.projectFilter === filter;
+    button.setAttribute("aria-pressed", String(active));
+    button.classList.toggle("is-active", active);
+  }
+  for (const card of cards) {
+    const match = filter === "all" || card.dataset.projectCategory === filter;
+    card.hidden = !match;
+    if (match) {
+      visible += 1;
+    } else {
+      setProjectFlip(card, false);
+    }
+  }
+  const status = document.getElementById("projectFilterStatus");
+  if (status) {
+    status.textContent = filter === "all"
+      ? `Menampilkan semua ${visible} proyek`
+      : `Menampilkan ${visible} dari ${cards.length} proyek`;
+  }
+}
+
+function updatePlainTimeline() {
+  if (dom.plainView.hidden) return;
+  const timeline = dom.plainMain.querySelector(".plain-timeline");
+  const progress = document.getElementById("plainTimelineProgress");
+  if (!timeline) return;
+  const viewRect = dom.plainView.getBoundingClientRect();
+  const rect = timeline.getBoundingClientRect();
+  const trigger = viewRect.top + dom.plainView.clientHeight * 0.72;
+  const ratio = Math.min(1, Math.max(0, (trigger - rect.top) / Math.max(rect.height, 1)));
+  if (progress) progress.style.height = `${(ratio * 100).toFixed(2)}%`;
+  for (const item of timeline.querySelectorAll("[data-timeline-item]")) {
+    item.classList.toggle("is-active", item.getBoundingClientRect().top < trigger);
+  }
+}
+
+function scheduleTimelineUpdate() {
+  if (timelineTicking) return;
+  timelineTicking = true;
+  requestAnimationFrame(() => {
+    timelineTicking = false;
+    updatePlainTimeline();
+  });
+}
+
+function updateIdCardTransform() {
+  if (!idCardSwing.swing) return;
+  idCardSwing.swing.style.setProperty("--swing-angle", `${idCardSwing.angle.toFixed(2)}deg`);
+}
+
+function resetPlainIdCard() {
+  cancelAnimationFrame(idCardSwing.raf);
+  idCardSwing.raf = 0;
+  idCardSwing.angle = 0;
+  idCardSwing.velocity = 0;
+  idCardSwing.dragging = false;
+  idCardSwing.moved = false;
+  idCardSwing.pointerId = null;
+  idCardSwing.swing?.classList.remove("is-dragging");
+  updateIdCardTransform();
+}
+
+function startIdCardPhysics() {
+  if (reducedMotion || idCardSwing.raf || idCardSwing.dragging) return;
+  idCardSwing.lastFrame = performance.now();
+  const step = (now) => {
+    idCardSwing.raf = 0;
+    if (dom.plainView.hidden || idCardSwing.dragging || reducedMotion) return;
+    const dt = Math.min(0.032, Math.max(0.001, (now - idCardSwing.lastFrame) / 1000));
+    idCardSwing.lastFrame = now;
+    const stiffness = 34;
+    const damping = 2.1;
+    idCardSwing.velocity += (-stiffness * idCardSwing.angle - damping * idCardSwing.velocity) * dt;
+    idCardSwing.angle += idCardSwing.velocity * dt;
+    if (Math.abs(idCardSwing.angle) < 0.12 && Math.abs(idCardSwing.velocity) < 1.2) {
+      idCardSwing.angle = 0;
+      idCardSwing.velocity = 0;
+      updateIdCardTransform();
+      return;
+    }
+    updateIdCardTransform();
+    idCardSwing.raf = requestAnimationFrame(step);
+  };
+  idCardSwing.raf = requestAnimationFrame(step);
+}
+
+function initPlainInteractions() {
+  if (plainInteractionsReady) return;
+  plainInteractionsReady = true;
+
+  const card = dom.plainMain.querySelector(".plain-id-card");
+  const swing = dom.plainMain.querySelector(".plain-lanyard-swing");
+  if (card && swing) {
+    idCardSwing.card = card;
+    idCardSwing.swing = swing;
+    const clampAngle = (value) => Math.max(-62, Math.min(62, value));
+    card.addEventListener("click", (event) => {
+      if (reducedMotion) return;
+      if (performance.now() < idCardSwing.suppressClickUntil) {
+        event.preventDefault();
+        return;
+      }
+      idCardSwing.direction *= -1;
+      idCardSwing.velocity += idCardSwing.direction * 170;
+      startIdCardPhysics();
+    });
+    card.addEventListener("pointerdown", (event) => {
+      if (reducedMotion || (event.pointerType === "mouse" && event.button !== 0)) return;
+      cancelAnimationFrame(idCardSwing.raf);
+      idCardSwing.raf = 0;
+      idCardSwing.dragging = true;
+      idCardSwing.moved = false;
+      idCardSwing.pointerId = event.pointerId;
+      idCardSwing.startX = event.clientX;
+      idCardSwing.startAngle = idCardSwing.angle;
+      idCardSwing.lastX = event.clientX;
+      idCardSwing.lastTime = performance.now();
+      idCardSwing.velocity = 0;
+      try {
+        card.setPointerCapture(event.pointerId);
+      } catch {
+        // Pointer capture can fail for synthetic events.
+      }
+      swing.classList.add("is-dragging");
+    });
+    card.addEventListener("pointermove", (event) => {
+      if (!idCardSwing.dragging || event.pointerId !== idCardSwing.pointerId) return;
+      const dx = event.clientX - idCardSwing.startX;
+      if (Math.abs(dx) > 5) idCardSwing.moved = true;
+      const now = performance.now();
+      const dt = Math.max(0.008, (now - idCardSwing.lastTime) / 1000);
+      const instant = ((event.clientX - idCardSwing.lastX) / dt) * 0.22;
+      idCardSwing.lastX = event.clientX;
+      idCardSwing.lastTime = now;
+      idCardSwing.angle = clampAngle(idCardSwing.startAngle + dx * 0.22);
+      idCardSwing.velocity = clampAngle(instant) * 0.9;
+      updateIdCardTransform();
+    });
+    const endDrag = (event) => {
+      if (!idCardSwing.dragging) return;
+      if (event.pointerId !== undefined && event.pointerId !== idCardSwing.pointerId) return;
+      idCardSwing.dragging = false;
+      idCardSwing.pointerId = null;
+      swing.classList.remove("is-dragging");
+      try {
+        card.releasePointerCapture(event.pointerId);
+      } catch {
+        // Pointer capture may already be released.
+      }
+      if (idCardSwing.moved) {
+        idCardSwing.suppressClickUntil = performance.now() + 350;
+        if (Math.abs(idCardSwing.velocity) < 20) idCardSwing.velocity = idCardSwing.angle >= 0 ? 60 : -60;
+        startIdCardPhysics();
+      } else if (event.type === "pointercancel") {
+        idCardSwing.angle = 0;
+        updateIdCardTransform();
+      } else {
+        idCardSwing.angle = idCardSwing.startAngle;
+        updateIdCardTransform();
+      }
+    };
+    card.addEventListener("pointerup", endDrag);
+    card.addEventListener("pointercancel", endDrag);
+    card.addEventListener("lostpointercapture", (event) => {
+      if (idCardSwing.dragging) endDrag(event);
+    });
+  }
+
+  dom.plainMain.addEventListener("click", (event) => {
+    const filterButton = event.target.closest("[data-project-filter]");
+    if (filterButton) {
+      applyProjectFilter(filterButton.dataset.projectFilter || "all");
+      return;
+    }
+    const flipButton = event.target.closest("[data-flip-project]");
+    if (flipButton) {
+      const wrap = flipButton.closest(".project-card-wrap");
+      if (wrap) setProjectFlip(wrap, !wrap.querySelector(".project-flip")?.classList.contains("is-flipped"), true);
+    }
+  });
+
+  dom.plainView.addEventListener("scroll", scheduleTimelineUpdate, { passive: true });
+  window.addEventListener("resize", scheduleTimelineUpdate);
 }
 
 function projectDetailHtml(project) {
@@ -571,47 +915,32 @@ function renderPlainView() {
     `)
     .join("");
 
-  const projectsHtml = projects
-    .map((project) => `
-      <article class="plain-project">
-        <button class="plain-project-media" type="button" data-lightbox-src="${project.image}" data-lightbox-caption="${escapeHtml(project.title)}" aria-label="Perbesar gambar ${escapeHtml(project.shortTitle)}">
-          <img src="${project.image}" alt="${escapeHtml(project.shortTitle)}" loading="lazy" width="1400" height="900" />
-        </button>
-        <div class="plain-project-body">
-          <div class="plain-project-meta">
-            <span class="project-badge">${escapeHtml(project.badge)}</span>
-            <span class="project-tag">${escapeHtml(project.tag)}</span>
-          </div>
-          <h3>${escapeHtml(project.title)}</h3>
-          <p>${escapeHtml(project.description)}</p>
-          ${project.detail ? projectDetailHtml(project) : ""}
-          <div class="plain-links">
-            ${project.links
-              .map((link) =>
-                link.url === "#"
-                  ? `<span class="pill pill-coral">Figma Prototype: link belum tersedia di data lama</span>`
-                  : `<a href="${link.url}" target="_blank" rel="noopener">${icon("arrow", true)}${escapeHtml(link.label)}</a>`,
-              )
-              .join("")}
-          </div>
-        </div>
-      </article>
-    `)
-    .join("");
+  const projectsHtml = projects.map(projectCardHtml).join("");
+  const projectFilterHtml = `
+    <div class="project-filter-bar">
+      <div class="project-filter" role="group" aria-label="Filter proyek">
+        ${PROJECT_FILTERS.map((filter) => `
+          <button class="project-filter-btn${filter.id === "all" ? " is-active" : ""}" type="button" data-project-filter="${filter.id}" aria-pressed="${filter.id === "all"}">${escapeHtml(filter.label)}</button>
+        `).join("")}
+      </div>
+      <p class="project-filter-status" id="projectFilterStatus" aria-live="polite">Menampilkan semua ${projects.length} proyek</p>
+    </div>
+  `;
 
   const experienceHtml = experience
     .map((item) => `
-      <article class="plain-card">
-        <h3>${escapeHtml(item.company)}</h3>
+      <article class="plain-card plain-timeline-item" data-timeline-item>
+        <span class="plain-timeline-dot" aria-hidden="true"></span>
+        <div class="plain-card-head">${icon("briefcase")}<h3>${escapeHtml(item.company)}</h3></div>
+        <p class="plain-timeline-date">${escapeHtml(item.date)}</p>
         <p><strong>${escapeHtml(item.role)}</strong></p>
-        <p>${escapeHtml(item.date)}</p>
         <ul>${item.points.map((point) => `<li>${escapeHtml(point)}</li>`).join("")}</ul>
       </article>
     `)
     .join("");
 
   const certHtml = certifications
-    .map((item) => `<article class="plain-card"><h3>${escapeHtml(item.title)}</h3><p>${escapeHtml(item.text)}</p></article>`)
+    .map((item) => `<article class="plain-card"><div class="plain-card-head">${icon("cap")}<h3>${escapeHtml(item.title)}</h3></div><p>${escapeHtml(item.text)}</p></article>`)
     .join("");
 
   const postersHtml = posters
@@ -650,33 +979,43 @@ function renderPlainView() {
 
   dom.plainMain.innerHTML = `
     ${plainHeroHtml()}
+    ${plainHighlightsHtml()}
     <section class="plain-section" id="plain-why" aria-labelledby="plain-why-title">
       ${sectionHead("plain-why-title", "Ringkasan", "Kenapa Saya?")}
-      <div class="plain-grid cols-2">${whyHtml}</div>
+      <div class="plain-grid cols-2 plain-bento-why">${whyHtml}</div>
     </section>
     <section class="plain-section" id="plain-about" aria-labelledby="plain-about-title">
       ${sectionHead("plain-about-title", "Profil", "Tentang Saya")}
-      <article class="plain-card plain-about-card">
-        <h3>${escapeHtml(about.tagline)}</h3>
-        ${about.paragraphs.map((p) => `<p>${escapeHtml(p)}</p>`).join("")}
-      </article>
-      <div class="plain-links plain-about-cta">
-        <a href="#plain-projects">${icon("folder", true)}Lihat Project</a>
-        <a href="mailto:${contact.email}">${icon("mail", true)}Hubungi Saya</a>
+      <div class="plain-about-bento">
+        <article class="plain-card plain-about-card">
+          <h3>${escapeHtml(about.tagline)}</h3>
+          ${about.paragraphs.map((p) => `<p>${escapeHtml(p)}</p>`).join("")}
+        </article>
+        <div class="plain-about-aside">
+          <p class="plain-aside-kicker">Aksi cepat</p>
+          <div class="plain-links plain-about-cta">
+            <a href="#plain-projects">${icon("folder", true)}Lihat Project</a>
+            <a href="mailto:${contact.email}">${icon("mail", true)}Hubungi Saya</a>
+          </div>
+        </div>
       </div>
-      <div class="plain-grid cols-3">${aboutSpecs}</div>
+      <div class="plain-grid cols-3 plain-bento-specs">${aboutSpecs}</div>
     </section>
     <section class="plain-section" id="plain-projects" aria-labelledby="plain-projects-title">
       ${sectionHead("plain-projects-title", "Karya terpilih", "Featured Projects")}
+      ${projectFilterHtml}
       <div class="plain-projects">${projectsHtml}</div>
     </section>
     <section class="plain-section" id="plain-exp" aria-labelledby="plain-exp-title">
       ${sectionHead("plain-exp-title", "Perjalanan", "Experience")}
-      <div class="plain-grid cols-2">${experienceHtml}</div>
+      <div class="plain-timeline">
+        <div class="plain-timeline-rail" aria-hidden="true"><span class="plain-timeline-progress" id="plainTimelineProgress"></span></div>
+        <div class="plain-timeline-list">${experienceHtml}</div>
+      </div>
     </section>
     <section class="plain-section" id="plain-cert" aria-labelledby="plain-cert-title">
       ${sectionHead("plain-cert-title", "Pengakuan", "Certifications")}
-      <div class="plain-grid cols-2">${certHtml}</div>
+      <div class="plain-grid cols-2 plain-bento-cert">${certHtml}</div>
     </section>
     <section class="plain-section" id="plain-poster" aria-labelledby="plain-poster-title">
       ${sectionHead("plain-poster-title", "Desain visual", "Posters & Design")}
@@ -684,11 +1023,12 @@ function renderPlainView() {
     </section>
     <section class="plain-section" id="plain-skills" aria-labelledby="plain-skills-title">
       ${sectionHead("plain-skills-title", "Keahlian", "Expertise")}
-      <div class="plain-grid cols-4">${skillsHtml}</div>
+      ${skillMarqueeHtml()}
+      <div class="plain-grid cols-4 plain-bento-skills">${skillsHtml}</div>
     </section>
     <section class="plain-section" id="plain-edu" aria-labelledby="plain-edu-title">
       ${sectionHead("plain-edu-title", "Pendidikan", "Education")}
-      <div class="plain-grid cols-2">${educationHtml}</div>
+      <div class="plain-grid cols-2 plain-bento-edu">${educationHtml}</div>
     </section>
     <footer class="plain-footer" id="plain-contact">
       <div class="plain-footer-copy">
@@ -733,12 +1073,16 @@ function showPlainView(reasonText) {
   dom.plainView.hidden = false;
   closePanel();
   if (rendererRef) rendererRef.setAnimationLoop(null);
+  initPlainInteractions();
+  resetPlainIdCard();
   primePlainIcons();
+  updatePlainTimeline();
   if (reasonText) showToast(reasonText, 3200);
 }
 
 function hidePlainView() {
   dom.plainView.hidden = true;
+  resetPlainIdCard();
   if (rendererRef && animationCallback) {
     rendererRef.setAnimationLoop(animationCallback);
   }
@@ -776,7 +1120,7 @@ function attachUiEvents() {
     if (event.target.closest("[data-open-plain]")) showPlainView();
   });
   dom.plainView.addEventListener("pointerdown", (event) => {
-    const trigger = event.target.closest(".plain-card, .plain-links a, .plain-contact-list a, .plain-top a, .plain-top button");
+    const trigger = event.target.closest(".plain-card, .plain-highlight, .plain-links a, .plain-contact-list a, .plain-top a, .plain-top button, .project-flip-btn, .project-filter-btn");
     if (!trigger) return;
     const iconEl = trigger.querySelector(".plain-icon");
     if (!iconEl) return;
