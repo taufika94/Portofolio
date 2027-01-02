@@ -80,3 +80,11 @@
   - `portofolio-game/js/data/content.js`: all 9 islands marked ready; asset query bumped to v=9 in `portofolio-game/index.html`.
 - Verification: Puppeteer desktop 1440 and mobile 390 pass; every content.js value present in Mode biasa and across the 9 game panels; 4 project media buttons, 7 screenshot buttons, 4 poster buttons; project, screenshot and poster lightboxes open, cycle, close with Escape and keep panel open; mobile lightbox swipe changes poster; 0 overflow at 360/375/390/414; all visible targets >=44 px; 29 plain icons animate; travel, map, swipe, skip, reduced-motion, WebGL-off fallback and 0 console errors pass.
 - Status: done
+
+### [2027-01-02] Progress #9: Add two newest experience entries
+
+- Context: Task Taman Madu requested Head of Product IT at PT Andara Rejo Makmur and Admin Hitung at PT Semar Nusantara, newest first, while keeping all older h.html experience.
+- Changes:
+  - `portofolio-game/js/data/content.js`: added PT Andara Rejo Makmur (Head of Product IT, November 2026 - Sekarang) and PT Semar Nusantara (Admin Hitung, September 2025 - November 2025) with the exact supplied bullets; all 4 old entries untouched.
+- Verification: Puppeteer 1440 and 390 pass; Mode biasa and Jalur Petualangan panel each show 6 cards in newest-first order; new bullets present; 0 horizontal overflow; 0 console errors.
+- Status: done

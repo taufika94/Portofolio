@@ -209,6 +209,18 @@ export const projects = [
 
 export const experience = [
   {
+    company: "PT Andara Rejo Makmur",
+    role: "Head of Product IT",
+    date: "November 2026 - Sekarang",
+    points: [
+      "Mengaudit produk IT yang berjalan untuk mengevaluasi kualitas, fungsionalitas, dan kesesuaian dengan kebutuhan bisnis maupun pengguna.",
+      "Memberikan kritik, masukan, dan saran strategis untuk peningkatan kualitas produk IT secara berkelanjutan.",
+      "Berpartisipasi aktif dalam pengembangan produk IT bersama tim terkait.",
+      "Menganalisis kesesuaian produk IT dengan user persona agar fitur dan alur kerja menjawab kebutuhan pengguna.",
+      "Merancang dan membangun tampilan produk IT yang selaras dengan karakteristik dan pengalaman user persona.",
+    ],
+  },
+  {
     company: "PT Innagroup Textile Manufacture",
     role: "Web Developer (Full Stack)",
     date: "Desember 2025 - Januari 2026 · Klaten",
@@ -217,6 +229,16 @@ export const experience = [
       "Membangun UI menggunakan HTML5, CSS3, dan JavaScript dengan pendekatan responsive web design",
       "Membangun backend PHP & MySQL dengan fitur CRUD, autentikasi, dan manajemen file",
       "Melakukan uji coba dan optimalisasi kecepatan website menggunakan Google PageSpeed Insights",
+    ],
+  },
+  {
+    company: "PT Semar Nusantara",
+    role: "Admin Hitung",
+    date: "September 2025 - November 2025",
+    points: [
+      "Membuat Berita Acara Serah Terima (BAST) atas temuan barang sesuai prosedur administrasi dan dokumentasi.",
+      "Menyusun laporan harian berbasis Microsoft Excel untuk pencatatan dan pengeditan jumlah serta berat barang.",
+      "Memverifikasi akurasi perubahan jumlah dan berat barang serta bertanggung jawab penuh atas validitas datanya.",
     ],
   },
   {
